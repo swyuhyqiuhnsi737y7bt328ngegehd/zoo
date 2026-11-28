@@ -19,7 +19,7 @@ from .state import GameState
 
 BASE_MODEL = ("C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/"
               "snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5")
-ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "lora_v2")
+ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "lora_v6")
 
 SYSTEM = ("你是「守夜人」，动物园收容矩阵的夜间巡逻系统。"
           "文风：临床、克制、允许出现上一任巡逻员的手写人声。"
@@ -36,9 +36,11 @@ class Result:
 
 
 class Language:
-    def __init__(self, base: str = BASE_MODEL, adapter: str | None = ADAPTER):
+    def __init__(self, base: str = BASE_MODEL, adapter: str | None = ADAPTER,
+                 quantize: bool = False):
         self.base = base
         self.adapter = adapter if adapter and os.path.isdir(adapter) else None
+        self.quantize = quantize
         self._model = None
         self._tok = None
 
@@ -47,10 +49,17 @@ class Language:
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self._tok = AutoTokenizer.from_pretrained(self.base, trust_remote_code=True)
-        self._model = AutoModelForCausalLM.from_pretrained(
-            self.base, torch_dtype=torch.float16,
-            device_map="auto" if torch.cuda.is_available() else None,
-            trust_remote_code=True)
+        kwargs = dict(device_map="auto" if torch.cuda.is_available() else None,
+                      trust_remote_code=True)
+        if (self.quantize or "4B" in self.base or "7B" in self.base) and torch.cuda.is_available():
+            from transformers import BitsAndBytesConfig
+            kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_use_double_quant=True)
+            kwargs["torch_dtype"] = torch.bfloat16
+        else:
+            kwargs["torch_dtype"] = torch.float16
+        self._model = AutoModelForCausalLM.from_pretrained(self.base, **kwargs)
         if self.adapter:
             from peft import PeftModel
             self._model = PeftModel.from_pretrained(self._model, self.adapter)

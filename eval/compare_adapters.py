@@ -29,6 +29,18 @@ def state_of(prompt: str) -> GameState:
     return st
 
 
+def base_of(adapter: str) -> str:
+    cfg = os.path.join(adapter, "adapter_config.json")
+    if os.path.exists(cfg):
+        try:
+            b = json.load(open(cfg, encoding="utf-8")).get("base_model_name_or_path")
+            if b:
+                return b
+        except Exception:
+            pass
+    return BASE_MODEL
+
+
 def score(text: str, st: GameState) -> dict:
     first = text.strip().splitlines()[0] if text.strip() else ""
     return {
@@ -52,7 +64,8 @@ def main():
     for path in [p.strip() for p in args.adapters.split(",") if p.strip()]:
         if not os.path.isdir(path):
             continue
-        lang = Language(BASE_MODEL, path)
+        b = base_of(path)
+        lang = Language(b, path, quantize=("4B" in b or "7B" in b))
         rows = []
         for p in prompts:
             st = state_of(p)
