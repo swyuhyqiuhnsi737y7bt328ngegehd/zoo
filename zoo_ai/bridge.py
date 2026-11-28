@@ -15,7 +15,7 @@ import os
 import time
 from typing import Dict, List, Optional
 
-from . import guard, narrator, rules
+from . import guard, narrator, qa, rules, understand
 from .behavior import ACTIONS
 from .cognitive import Cognitive
 from .state import GameState
@@ -139,7 +139,7 @@ class Bridge:
         return (clean or f"记录时间 {st.clock()}。本系统记录完毕。"), "template", [str(v) for v in vs]
 
     def push(self, text: str, source: str, violations: List[str], key: str = "",
-             title: str | None = None):
+             title: str | None = None, keep_choices: bool = False):
         st = self.st
         ui = jload(self.ui_path, {})
         ui["rev"] = int(ui.get("rev", 1)) + 1
@@ -149,7 +149,8 @@ class Bridge:
             "text": text,
         })
         ui["narration"] = ui["narration"][-60:]
-        ui["choices"] = self.choices()
+        if not keep_choices:
+            ui["choices"] = self.choices()
         ui["ack"] = False
         ui["clock"] = st.clock()
         ui["last_choice"] = key
@@ -174,11 +175,48 @@ class Bridge:
         text, source, vs = self.narrate(None)
         self.push(text, source, vs, title=f"第 1 夜 · {self.st.clock()} · 值班室")
 
+    def handle_text(self, text: str) -> bool:
+        """自由输入：问句走规则问答，动作走同一套主持引擎。"""
+        clean = text.strip()
+        if clean.startswith(("问：", "问:", "?", "？")):
+            q = clean.split("：", 1)[-1].split(":", 1)[-1].lstrip("?？ ")
+            ans = qa.answer(q)
+            self.push("问：" + q + chr(10) + chr(10) + ans, "qa/template", [], key="text",
+                      title=f"规则问答 · {self.st.clock()}", keep_choices=True)
+            return True
+
+        it = understand.parse(clean)
+        mapping = {
+            "move": {"kind": "move", "target": it.target},
+            "look": {"kind": "look", "target": it.target or self.st.location, "seconds": 5},
+            "read": {"kind": "read", "page": it.target or "规则"},
+            "wait": {"kind": "wait", "seconds": 30},
+            "hide": {"kind": "hide"},
+            "run": {"kind": "run"},
+            "answer": {"kind": "answer", "question": clean, "text": it.arg},
+            "sign": {"kind": "sign", "text": it.arg},
+        }
+        if it.kind not in mapping or (it.kind == "move" and not it.target):
+            hint = ("本系统未识别该动作。可用写法：去狮虎山 / 看水母 / 翻手册 / 等 30 秒 / "
+                    "反锁值班室 / 我什么都不知道 / 问：CP 60% 是什么阶段")
+            self.push(hint, "hint", [], key="text", title=f"{self.st.clock()} · 输入未识别", keep_choices=True)
+            return True
+
+        self.cog.env.apply_dict(mapping[it.kind])
+        text_out, lang, vs = self.narrate(mapping[it.kind])
+        self.push(text_out, f"player/{lang}", vs, key="text")
+        return True
+
     def step(self) -> bool:
         mb = jload(self.mail_path, {})
         pending = mb.get("pending")
         if not pending:
             return False
+        if pending.get("text"):
+            ok = self.handle_text(str(pending["text"]))
+            mb["pending"] = None
+            jsave(self.mail_path, mb)
+            return ok
         key = str(pending.get("key", ""))
         act = self.action_for(key)
         if act:

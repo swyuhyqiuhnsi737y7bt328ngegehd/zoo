@@ -109,6 +109,11 @@
   .opt:disabled{opacity:.38;cursor:default}
   .opt.sent{border-color:var(--accent);background:rgba(121,240,184,.1)}
   .waiting{font-size:11px;color:var(--warn);letter-spacing:.16em;margin-top:8px}
+  .cmdbar{display:flex;gap:8px;margin-top:4px}
+  .cmdbar input{flex:1;background:#070d0b;border:1px solid #1b332c;color:#cfe0d7;font:inherit;font-size:12.5px;padding:9px 12px;outline:none}
+  .cmdbar input:focus{border-color:#39705c;box-shadow:0 0 0 1px rgba(121,240,184,.15) inset}
+  .cmdbar button{background:transparent;border:1px solid #39705c;color:var(--accent);font:inherit;font-size:12px;letter-spacing:.12em;padding:0 16px;cursor:pointer}
+  .cmdbar button:hover{background:rgba(121,240,184,.08)}
 
   /* RIGHT */
   .right{display:flex;flex-direction:column;min-height:0}
@@ -399,6 +404,17 @@ function renderLog(ui){
   });
   $("#pLog").innerHTML=items.join("")||'<div class="logitem">暂无记录</div>';
 }
+
+async function sendText(){
+  const el=$("#cmd"); const v=(el.value||"").trim();
+  if(!v) return;
+  await fetch("/api/text",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:v})});
+  el.value="";
+  $("#waiting").style.display="block";
+  toast("已送入：" + v.slice(0,18));
+}
+$("#send").onclick=sendText;
+$("#cmd").addEventListener("keydown",e=>{ if(e.key==="Enter") sendText(); });
 
 $("#prev").onclick=()=>{if(manPage>0){manPage--;renderManual(UI.manual);}};
 $("#next").onclick=()=>{if(UI&&manPage<UI.manual.length-1){manPage++;renderManual(UI.manual);}};

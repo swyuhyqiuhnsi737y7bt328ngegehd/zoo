@@ -116,6 +116,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(200, json.dumps({"ok": True, "key": key}, ensure_ascii=False))
             return
 
+        if path == "/api/text":
+            ui = jload(UI, DEFAULT_UI)
+            text = str(data.get("text", ""))[:200].strip()
+            if text:
+                ui.setdefault("choice_log", []).append(
+                    {"key": "text:" + text[:12], "at": data.get("at", ""), "rev": ui.get("rev")})
+                ui["last_choice"] = "text"
+                ui["rev"] = ui.get("rev", 1) + 1
+                jsave(UI, ui)
+                mb = jload(MAILBOX, {"seq": 0, "pending": None, "history": []})
+                mb["seq"] = int(mb.get("seq", 0)) + 1
+                mb["pending"] = {"seq": mb["seq"], "text": text, "at": data.get("at", "")}
+                mb.setdefault("history", []).append({"seq": mb["seq"], "text": text})
+                jsave(MAILBOX, mb)
+            self._send(200, json.dumps({"ok": bool(text)}, ensure_ascii=False))
+            return
+
         if path == "/api/push":
             # 仅供本地 gm_push.py 使用
             ui = jload(UI, DEFAULT_UI)
