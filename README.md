@@ -166,6 +166,15 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 问：CP 60% 是什么阶段   规则问答
 ```
 
+## 训练状态
+
+```bash
+python tools/status.py            # 一次：下载 / 训练 / 产物
+python tools/status.py --watch 30  # 每 30 秒刷新
+```
+
+退出码：`0` 全部完成，`1` 仍在进行，`2` 训练进程已停但没有产物。
+
 ## 从零跑起来
 
 ```bash
