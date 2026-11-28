@@ -109,6 +109,36 @@ ACTIONS = {
     ],
     "warn": ["{line}"],
     "hide": ["你反锁了{where}的门。{img} 门外的脚步声停在三步之外。"],
+    "read": [
+        "你翻开手册。纸页比刚才厚了一点。{img}",
+        "手册停在页码模糊的一页。{img}",
+        "你用手指按住一行字，防止它自己移动。{img}",
+    ],
+    "radio": [
+        "对讲机响了一下。红灯灭掉之前，里面传出的是你的呼吸。{img}",
+        "你按下对讲机侧面的旋钮。{img} 频道里没有人。",
+    ],
+    "chase": [
+        "你保持移动。身后的声音停在三步之外，又近了一步。{img}",
+        "你不敢回头。脚步声在你停下之后，多走了一步才停。{img}",
+    ],
+    "mirror": [
+        "走廊的镜子把你分成两个。左边的那个先动了。{img}",
+        "镜面回响：墙壁从混凝土渐变为镜面。{img}",
+        "你在镜子里看见一句用血写的话，笔迹和你的一样。{img}",
+    ],
+    "descend": [
+        "下行通道的墙壁从混凝土渐变为镜面。{img}",
+        "你数着台阶往下走。数到一半，台阶开始重复。{img}",
+    ],
+    "dawn": [
+        "5:30。天光从铁棚缝隙里压下来。{img}",
+        "天快亮了。所有灯同时熄灭，又同时亮起。{img}",
+    ],
+    "intercom": [
+        "系统播报：请维持当前路线。{img}",
+        "系统播报停顿了两秒，然后用你的声音念出下一句。{img}",
+    ],
 }
 
 
@@ -123,15 +153,10 @@ def compose(st: GameState, beat: str = "arrive", where: str | None = None,
     img = _pick(rng, PARK_IMAGERY.get(here, PARK_IMAGERY["值班室"]))
     img = img.format(n=rng.randint(3, 17))
 
-    if beat == "arrive":
-        body = _pick(rng, ACTIONS["arrive"]).format(where=here, img=img)
-    elif beat == "checkin":
-        body = _pick(rng, ACTIONS["checkin"]).format(
+    tpl = ACTIONS.get(beat)
+    if tpl:
+        body = _pick(rng, tpl).format(
             where=here, img=img, n=st.flags.get("_checkin_count", 1))
-    elif beat == "look":
-        body = _pick(rng, ACTIONS["look"]).format(where=here, img=img)
-    elif beat == "hide":
-        body = _pick(rng, ACTIONS["hide"]).format(where=here, img=img)
     else:
         body = img
 

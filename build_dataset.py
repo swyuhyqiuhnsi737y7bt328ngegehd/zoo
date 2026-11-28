@@ -161,7 +161,16 @@ def build_sft(n=1200, seed=11):
             st.parks[p].anomaly = "异常园区"
             st.parks[p].lock = "封锁园区"
 
-        beat = rng.choice(["arrive", "look", "checkin", "hide"])
+        pools = {
+            1: ["arrive", "checkin", "checkin", "look"],
+            2: ["look", "arrive", "read", "radio"],
+            3: ["chase", "arrive", "radio", "look"],
+            4: ["read", "intercom", "arrive", "look"],
+            5: ["mirror", "intercom", "hide", "look"],
+            6: ["descend", "mirror", "arrive", "read"],
+            7: ["dawn", "descend", "mirror", "arrive"],
+        }
+        beat = rng.choice(pools.get(night, ["arrive", "look", "read"]))
         body = narrator.compose(st, beat, st.location, seed=rng.randint(0, 10**6))
         NL = chr(10)
         nouns = list(world.PARK_ENTITIES.get(st.location, world.OBJECTS))

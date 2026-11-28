@@ -1,6 +1,7 @@
 # 第三方软件与素材说明（THIRD-PARTY NOTICES）
 
-本项目以 **Apache License 2.0** 发布（见 `LICENSE`）。以下为运行、训练与构建过程中使用的
+本项目以 **Apache License 2.0** 发布（见 `LICENSE`）。各第三方许可证的**全文**归档在
+`LICENSES/` 目录（含 Apache-2.0 / BSD-3-Clause / MIT / PSF-2.0）。以下为运行、训练与构建过程中使用的
 第三方组件，均按其原始许可证使用。本项目不修改、不重新分发这些组件的源码。
 
 ## 1. 运行时与训练依赖

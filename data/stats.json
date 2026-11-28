@@ -2,7 +2,7 @@
  "qa": 176,
  "judge": 58,
  "manual": 16,
- "sft": 2600,
+ "sft": 3200,
  "correction": 300,
  "entity_quiz": 80,
  "refusal": 160,
