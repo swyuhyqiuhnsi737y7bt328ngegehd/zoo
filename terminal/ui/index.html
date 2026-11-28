@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜间巡逻终端 · ZOO-07</title>
+<style>
+  :root{
+    --bg:#05070a; --bg2:#080d11; --line:#16302a;
+    --fg:#b8c9bf; --dim:#5d7268; --accent:#79f0b8;
+    --warn:#ffb347; --danger:#ff3b4e; --violet:#b58cff;
+    --hand:#d9c9a3;
+    --scene:var(--accent);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:
+      radial-gradient(ellipse at 50% -10%, #0d1a16 0%, #05070a 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px);
+    color:var(--fg);
+    font-family:"Sarasa Mono SC","Noto Sans Mono CJK SC","Cascadia Mono",Consolas,"Microsoft YaHei",monospace;
+    font-size:14px; line-height:1.85; overflow:hidden;
+  }
+  /* CRT */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:60;
+    background:linear-gradient(rgba(18,166,120,.035),rgba(0,0,0,.12) 60%,rgba(0,0,0,.35));
+    mix-blend-mode:screen;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:61;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+    opacity:.5; animation:roll 9s linear infinite;
+  }
+  @keyframes roll{from{background-position-y:0}to{background-position-y:120px}}
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:59;
+    box-shadow:inset 0 0 180px 40px rgba(0,0,0,.85);}
+  #flicker{position:fixed;inset:0;pointer-events:none;z-index:62;background:#fff;opacity:0;animation:fl 7s steps(1) infinite}
+  @keyframes fl{0%,97%{opacity:0}97.5%{opacity:.035}98%{opacity:0}98.6%{opacity:.02}99%{opacity:0}}
+
+  .wrap{height:100vh;display:grid;grid-template-rows:52px 1fr 26px;position:relative;z-index:2}
+  header{display:flex;align-items:center;gap:18px;padding:0 20px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(20,40,34,.5),transparent);}
+  .brand{color:var(--accent);letter-spacing:.18em;font-size:12px;text-shadow:0 0 12px rgba(121,240,184,.35)}
+  .brand small{color:var(--dim);letter-spacing:.05em}
+  .clock{margin-left:auto;font-size:22px;color:#e6f5ec;letter-spacing:.12em;text-shadow:0 0 14px rgba(121,240,184,.35)}
+  .clock.blink{animation:none}
+  .chip{border:1px solid currentColor;padding:1px 9px;font-size:11px;letter-spacing:.1em;border-radius:1px}
+  #sceneChip{color:var(--scene);text-shadow:0 0 10px currentColor}
+  .diff{color:var(--dim);font-size:11px;letter-spacing:.12em}
+
+  main{display:grid;grid-template-columns:284px minmax(0,1fr) 330px;gap:1px;background:var(--line);min-height:0}
+  main > *{background:var(--bg);min-height:0}
+
+  /* LEFT */
+  .left{padding:16px 16px 10px;overflow:auto}
+  .lab{font-size:10px;color:var(--dim);letter-spacing:.22em;margin:0 0 8px}
+  .cpwrap{border:1px solid var(--line);padding:10px 11px 12px;margin-bottom:18px;background:linear-gradient(180deg,rgba(121,240,184,.04),transparent)}
+  .cprow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+  .cpnum{font-size:24px;color:#e8fff5;letter-spacing:.02em}
+  .cpstage{font-size:11px;color:var(--scene);letter-spacing:.2em}
+  .bar{height:9px;background:#0c1512;border:1px solid #1d3a32;position:relative;overflow:hidden}
+  .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#2fae7c,#79f0b8 55%,#d8fff0);
+    box-shadow:0 0 14px rgba(121,240,184,.6);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .bar.warn i{background:linear-gradient(90deg,#a2762b,#ffb347);box-shadow:0 0 14px rgba(255,179,71,.5)}
+  .bar.bad i{background:linear-gradient(90deg,#7a1220,#ff3b4e);box-shadow:0 0 16px rgba(255,59,78,.6)}
+  .hidden-cp .cpnum{filter:blur(6px)}
+  .hidden-cp .bar i{filter:blur(3px)}
+  .ticks{display:flex;justify-content:space-between;font-size:9px;color:#2f463d;margin-top:4px}
+
+  .park{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:7px 8px;border-left:2px solid transparent;margin-bottom:2px;font-size:12.5px}
+  .park:hover{background:rgba(121,240,184,.035)}
+  .park .nm{letter-spacing:.06em}
+  .park .st{color:var(--dim);font-size:10.5px;text-align:right}
+  .park.ab{border-left-color:var(--danger);background:rgba(255,59,78,.06)}
+  .park.ab .nm{color:#ffd9dd}
+  .park.ab .st{color:var(--danger)}
+  .park.ab .nm::after{content:" ◉";animation:pulse 2.4s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .park.lk .st{color:var(--warn)}
+  .count{margin-top:12px;padding-top:10px;border-top:1px dashed #1b332c;font-size:11px;color:var(--dim);display:flex;justify-content:space-between}
+
+  /* CENTER */
+  .center{display:flex;flex-direction:column;min-height:0;position:relative}
+  .stream{flex:1;overflow:auto;padding:26px 34px 10px;scroll-behavior:smooth}
+  .stream::-webkit-scrollbar,.left::-webkit-scrollbar,.man::-webkit-scrollbar{width:6px}
+  .stream::-webkit-scrollbar-thumb,.left::-webkit-scrollbar-thumb,.man::-webkit-scrollbar-thumb{background:#1d3a32}
+  .entry{margin-bottom:26px;max-width:64ch}
+  .entry h3{font-size:11px;letter-spacing:.26em;color:var(--dim);font-weight:400;margin:0 0 10px;
+    border-bottom:1px solid #14261f;padding-bottom:6px}
+  .entry p{margin:0 0 13px;text-align:justify;letter-spacing:.02em;color:#cbd9d1}
+  .entry .q{border-left:2px solid #2c5a4b;padding:2px 0 2px 14px;color:#9fb5a9;font-style:normal;margin:0 0 13px}
+  .entry pre{background:#070d0b;border:1px solid #14261f;padding:12px 14px;color:#8ef0c2;font-size:12.5px;white-space:pre-wrap;margin:0 0 13px;line-height:1.7;box-shadow:inset 0 0 40px rgba(121,240,184,.04)}
+  .entry hr{border:0;border-top:1px dashed #1b332c;margin:18px 0}
+  .entry b{color:#eafff6;font-weight:500}
+  .entry em{color:var(--hand);font-style:normal;font-family:"KaiTi","STKaiti",serif}
+  .cursor{display:inline-block;width:7px;height:15px;background:var(--accent);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .choices{border-top:1px solid var(--line);padding:14px 34px 16px;background:linear-gradient(0deg,rgba(121,240,184,.03),transparent)}
+  .choices .lab{margin-bottom:9px}
+  .opt{display:grid;grid-template-columns:26px 1fr;gap:10px;width:100%;text-align:left;background:transparent;
+    border:1px solid #1b332c;color:#c3d3ca;padding:9px 12px;margin-bottom:7px;font:inherit;font-size:13px;
+    cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+  .opt:hover:not(:disabled){border-color:#39705c;background:rgba(121,240,184,.06);color:#eafff6;transform:translateX(2px)}
+  .opt .k{color:var(--accent);letter-spacing:.1em}
+  .opt .d{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+  .opt:disabled{opacity:.38;cursor:default}
+  .opt.sent{border-color:var(--accent);background:rgba(121,240,184,.1)}
+  .waiting{font-size:11px;color:var(--warn);letter-spacing:.16em;margin-top:8px}
+
+  /* RIGHT */
+  .right{display:flex;flex-direction:column;min-height:0}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);
+    font:inherit;font-size:11px;letter-spacing:.16em;padding:12px 0;cursor:pointer}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(121,240,184,.04)}
+  .panel{flex:1;overflow:auto;padding:16px 16px 20px}
+  .manpage{border:1px solid #24382f;background:linear-gradient(180deg,#0a0f0c,#070a08);padding:16px 16px 20px;min-height:100%;position:relative;
+    box-shadow:inset 0 0 60px rgba(0,0,0,.6), 0 0 0 4px #050807}
+  .manpage h4{font-size:11px;color:#8fa79a;letter-spacing:.2em;margin:0 0 12px;font-weight:400}
+  .manpage .body{white-space:pre-wrap;color:#c2d0c8;font-size:12.5px;line-height:1.95}
+  .manpage.sealed .body{color:#3b4a43;filter:blur(1.1px)}
+  .hand{margin-top:18px;padding-top:12px;border-top:1px dashed #3a3327;font-family:"KaiTi","STKaiti",serif;
+    color:var(--hand);font-size:15px;transform:rotate(-.6deg);letter-spacing:.05em}
+  .hand::before{content:"✎ ";opacity:.6}
+  .manfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:10px;color:var(--dim)}
+  .manfoot button{background:none;border:1px solid #24382f;color:#7d938a;font:inherit;font-size:10px;padding:3px 9px;cursor:pointer}
+  .manfoot button:hover{color:var(--accent);border-color:#39705c}
+  .logitem{border-left:1px solid #1b332c;padding:0 0 10px 11px;margin-bottom:10px;font-size:11.5px;color:#8ea499;position:relative}
+  .logitem::before{content:"";position:absolute;left:-3px;top:6px;width:5px;height:5px;background:#2f5a4b;border-radius:50%}
+  .logitem b{color:#cfe0d7;font-weight:400}
+  .logitem .ck{color:var(--accent)}
+
+  footer{display:flex;align-items:center;gap:16px;padding:0 20px;border-top:1px solid var(--line);
+    font-size:10px;color:#42584f;letter-spacing:.14em}
+  footer .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;box-shadow:0 0 8px var(--accent);animation:pulse 3s infinite}
+  footer .r{margin-left:auto}
+
+  /* SCENE THEMES */
+  body.crimson{--scene:#ff3b4e;--accent:#ff6b78;--line:#3a1519}
+  body.crimson{background:radial-gradient(ellipse at 50% -10%,#2a0a0e 0%,#080406 60%),repeating-linear-gradient(0deg,rgba(255,0,40,.02) 0 1px,transparent 1px 3px)}
+  body.crimson .entry b{color:#ffe3e5}
+  body.twisted{--scene:#b58cff;--accent:#b58cff;--line:#2a1d3d;filter:hue-rotate(-18deg) saturate(1.15)}
+  body.twisted .stream{animation:sway 11s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+  .glitch{animation:g .22s steps(2) 1}
+  @keyframes g{0%{transform:translate(0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,0)}100%{transform:translate(0)}}
+
+  .toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#0b1512;border:1px solid #39705c;
+    color:#d9fff0;padding:9px 18px;font-size:12px;letter-spacing:.1em;z-index:70;opacity:0;transition:.3s;pointer-events:none}
+  .toast.on{opacity:1;bottom:54px}
+  @media (max-width:1150px){
+    main{grid-template-columns:250px minmax(0,1fr)}
+    .right{display:none}
+  }
+  @media (max-width:780px){
+    html,body{overflow:auto}
+    .wrap{height:auto;min-height:100vh;grid-template-rows:auto auto auto}
+    header{flex-wrap:wrap;gap:8px;padding:10px 14px}
+    .brand{width:100%;font-size:11px}
+    .brand small{display:none}
+    .clock{margin-left:auto;font-size:18px}
+    main{display:block;background:var(--bg)}
+    main > *{border-bottom:1px solid var(--line)}
+    .center{display:block}
+    .stream{flex:none}
+    .left{padding:14px}
+    #parks{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+    .stream{padding:18px 16px 6px;max-height:none;overflow:visible}
+    .entry{max-width:none}
+    .choices{padding:12px 16px 16px;position:static;background:#05070a;z-index:5}
+    footer{position:relative;padding:8px 14px}
+    .right{display:block}
+    .right .panel{max-height:420px}
+  }
+</style>
+</head>
+<body>
+<div id="vignette"></div><div id="flicker"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">夜间巡逻系统 v4.7 <small>／ ZOO-07 收容矩阵</small></div>
+    <div class="chip" id="nightChip">第 1 夜</div>
+    <div class="chip" id="sceneChip">黑夜状态</div>
+    <div class="diff" id="diffChip">普通模式</div>
+    <div class="clock" id="clock">23:04</div>
+  </header>
+
+  <main>
+    <section class="left">
+      <p class="lab">认知污染度 / CP</p>
+      <div class="cpwrap" id="cpwrap">
+        <div class="cprow"><div class="cpnum" id="cpnum">0.0%</div><div class="cpstage" id="cpstage">清醒</div></div>
+        <div class="bar" id="cpbar"><i></i></div>
+        <div class="ticks"><span>0</span><span>50</span><span>100</span></div>
+      </div>
+
+      <p class="lab">园区状态</p>
+      <div id="parks"></div>
+      <div class="count"><span>异常园区</span><span id="abcount">0 / 6</span></div>
+      <div class="count"><span>路段</span><span id="roads" style="text-align:right;max-width:150px">—</span></div>
+      <div class="count"><span>手电</span><span id="torch">100%</span></div>
+      <div class="count"><span>签名</span><span id="signature">—</span></div>
+    </section>
+
+    <section class="center">
+      <div class="stream" id="stream"></div>
+      <div class="choices">
+        <p class="lab" id="choiceLab">可选行动</p>
+        <div id="opts"></div>
+        <div class="waiting" id="waiting" style="display:none">● 已提交 · 主持人正在读取终端</div>
+      </div>
+    </section>
+
+    <section class="right" id="rightPane">
+      <div class="tabs">
+        <button class="tab on" data-tab="manual">手册</button>
+        <button class="tab" data-tab="log">日志</button>
+      </div>
+      <div class="panel" id="pManual">
+        <div class="manpage" id="manpage">
+          <h4 id="manTitle">—</h4>
+          <div class="body" id="manBody"></div>
+          <div class="hand" id="manHand" style="display:none"></div>
+        </div>
+        <div class="manfoot">
+          <button id="prev">← 上一页</button>
+          <span id="pageNo">1 / 1</span>
+          <button id="next">下一页 →</button>
+        </div>
+      </div>
+      <div class="panel" id="pLog" style="display:none"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="dot"></span>
+    <span id="statusLine">系统在线 · 巡逻员 07</span>
+    <span class="r">← → 翻手册　／　点击选项提交</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const STAGES = [[0,20,"清醒"],[21,40,"耳语"],[41,60,"凝视"],[61,80,"侵蚀"],[81,99,"同化"],[100,100,"转化"]];
+const stageOf = v => (STAGES.find(([a,b])=>v>=a&&v<=b)||[0,0,"—"])[2];
+
+let UI=null, MECH=null, rev=-1, seen=new Set(), manPage=0, typed=false;
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* 极简标记：``` 代码块、> 引用、--- 分隔、**加粗**、*斜体* */
+function render(text){
+  const out=[]; const lines=text.split("\n"); let i=0;
+  while(i<lines.length){
+    const L=lines[i];
+    if(L.trim().startsWith("```")){
+      i++; const buf=[];
+      while(i<lines.length && !lines[i].trim().startsWith("```")){buf.push(lines[i]);i++;}
+      i++; out.push(`<pre>${esc(buf.join("\n"))}</pre>`); continue;
+    }
+    if(L.trim()==="---"){out.push("<hr>");i++;continue;}
+    if(L.trim().startsWith("> ")){out.push(`<p class="q">${inline(esc(L.trim().slice(2)))}</p>`);i++;continue;}
+    if(L.trim()===""){i++;continue;}
+    const buf=[L]; i++;
+    while(i<lines.length && lines[i].trim()!=="" && !lines[i].trim().startsWith("```") && !lines[i].trim().startsWith("> ") && lines[i].trim()!=="---"){buf.push(lines[i]);i++;}
+    out.push(`<p>${inline(esc(buf.join("\n")).replace(/\n/g,"<br>"))}</p>`);
+  }
+  return out.join("");
+}
+function inline(s){
+  return s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+}
+
+async function tick(){
+  try{
+    const r = await fetch("/api/state",{cache:"no-store"});
+    const d = await r.json();
+    if(d.ui && d.ui.rev !== rev){ rev=d.ui.rev; paint(d); }
+  }catch(e){}
+}
+
+function paint(d){
+  UI=d.ui; MECH=d.mech||{};
+  const mech=MECH, ui=UI;
+  const diff=mech.difficulty||"普通";
+  const hidden = diff==="地狱";
+  document.documentElement.style.setProperty("--scene",
+     mech.scene==="猩红状态"?"#ff3b4e":mech.scene==="扭曲状态"?"#b58cff":mech.scene==="正常状态"?"#cfd8d2":"#79f0b8");
+  document.body.className = mech.scene==="猩红状态"?"crimson":mech.scene==="扭曲状态"?"twisted":"";
+
+  $("#nightChip").textContent="第 "+(mech.night||1)+" 夜";
+  $("#sceneChip").textContent=mech.scene||"黑夜状态";
+  $("#diffChip").textContent=diff+"模式";
+  $("#clock").textContent=ui.clock||"--:--";
+
+  const cp=Number(mech.cp||0);
+  $("#cpwrap").classList.toggle("hidden-cp", hidden);
+  $("#cpnum").textContent = hidden ? "██.█%" : cp.toFixed(1)+"%";
+  $("#cpstage").textContent = hidden ? "（不可测）" : stageOf(cp);
+  const bar=$("#cpbar");
+  bar.className="bar"+(cp>=61?" bad":cp>=41?" warn":"");
+  bar.querySelector("i").style.width=Math.min(100,cp)+"%";
+
+  const parks=mech.parks||{};
+  $("#parks").innerHTML=Object.entries(parks).map(([n,s])=>{
+    const ab=s.anomaly==="异常园区", lk=s.lock==="封锁园区";
+    return `<div class="park ${ab?"ab":""} ${lk?"lk":""}"><span class="nm">${n}</span>
+      <span class="st">${ab?"异常":lk?"封锁":"正常"}</span></div>`;
+  }).join("");
+  const abn=Object.values(parks).filter(s=>s.anomaly==="异常园区").length;
+  $("#abcount").textContent=abn+" / "+Object.keys(parks).length;
+  $("#roads").textContent=(mech.flags&&mech.flags._road_block)||"—";
+  $("#torch").textContent=(mech.flags&&mech.flags.torch)||"100%";
+  $("#signature").textContent=mech.name||"—";
+
+  if(ui.choices!==undefined) renderChoices(ui.choices);
+  renderNarration(ui.narration||[]);
+  renderManual(ui.manual||[]);
+  renderLog(ui);
+
+  const last=ui.last_choice;
+  if(ui.choice_log && ui.choice_log.length && last && !ui.ack){
+    $("#waiting").style.display="block";
+  }
+}
+
+function renderNarration(list){
+  const stream=$("#stream");
+  let added=false;
+  list.forEach((e,idx)=>{
+    if(seen.has(e.id)) return;
+    seen.add(e.id); added=true;
+    const div=document.createElement("div");
+    div.className="entry";
+    div.innerHTML=`<h3>${esc(e.title||"")}</h3><div class="txt"></div>`;
+    stream.appendChild(div);
+    typeInto(div.querySelector(".txt"), e.text||"");
+  });
+  if(added) setTimeout(()=>{stream.scrollTop=stream.scrollHeight;},60);
+}
+
+function typeInto(el, text){
+  if(typed){ el.innerHTML=render(text); return; }
+  let i=0, ph="";
+  const step=()=>{
+    i+=2; ph=text.slice(0,i);
+    el.innerHTML=render(ph)+(i<text.length?'<span class="cursor"></span>':"");
+    if(i<text.length){ setTimeout(step, 14); }
+    else { el.innerHTML=render(text); }
+    $("#stream").scrollTop=$("#stream").scrollHeight;
+  };
+  step();
+}
+
+function renderChoices(cs){
+  $("#opts").innerHTML="";
+  if(!cs || !cs.length){ $("#choiceLab").textContent="（无可用指令）"; return; }
+  $("#choiceLab").textContent="可选行动";
+  cs.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.innerHTML=`<span class="k">${esc(c.key)}</span><span>${esc(c.label)}${c.desc?`<span class="d">${esc(c.desc)}</span>`:""}</span>`;
+    b.onclick=async()=>{
+      document.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      b.classList.add("sent");
+      await fetch("/api/choice",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({key:c.key,at:new Date().toISOString()})});
+      $("#waiting").style.display="block";
+      $("#choiceLab").textContent="已提交：" + c.key;
+      toast("已提交 · 正在唤醒主持人");
+    };
+    $("#opts").appendChild(b);
+  });
+  $("#waiting").style.display="none";
+}
+
+function renderManual(pages){
+  if(!pages.length) return;
+  if(manPage>=pages.length) manPage=pages.length-1;
+  const p=pages[manPage];
+  $("#manTitle").textContent="— "+p.t+" —";
+  $("#manBody").textContent=p.body||"";
+  $("#manpage").classList.toggle("sealed",!!p.sealed);
+  const h=$("#manHand");
+  if(p.hand){h.style.display="block"; h.textContent=p.hand;} else h.style.display="none";
+  $("#pageNo").textContent=(manPage+1)+" / "+pages.length;
+}
+
+function renderLog(ui){
+  const items=[];
+  (ui.narration||[]).slice().reverse().forEach(n=>{
+    items.push(`<div class="logitem"><b>${esc(n.title||"")}</b><br>${esc((n.text||"").slice(0,60))}…</div>`);
+  });
+  (ui.choice_log||[]).slice().reverse().forEach(c=>{
+    items.push(`<div class="logitem"><span class="ck">选择 ${esc(c.key)}</span><br>${esc((c.at||"").slice(11,16))}</div>`);
+  });
+  $("#pLog").innerHTML=items.join("")||'<div class="logitem">暂无记录</div>';
+}
+
+$("#prev").onclick=()=>{if(manPage>0){manPage--;renderManual(UI.manual);}};
+$("#next").onclick=()=>{if(UI&&manPage<UI.manual.length-1){manPage++;renderManual(UI.manual);}};
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft")$("#prev").click();
+  if(e.key==="ArrowRight")$("#next").click();
+  if(e.key==="Escape")typed=!typed;
+});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+  t.classList.add("on");
+  $("#pManual").style.display = t.dataset.tab==="manual"?"block":"none";
+  $("#pLog").style.display = t.dataset.tab==="log"?"block":"none";
+});
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600);}
+
+tick(); setInterval(tick,1200);
+</script>
+</body>
+</html>

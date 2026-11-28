@@ -1,0 +1,10 @@
+{
+ "qa": 176,
+ "judge": 58,
+ "manual": 16,
+ "sft": 1200,
+ "correction": 300,
+ "entity_quiz": 80,
+ "refusal": 160,
+ "style": 400
+}

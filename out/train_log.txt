@@ -1,0 +1,367 @@
+W1128 15:52:40.406000 4916 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+loading file vocab.json
+loading file merges.txt
+loading file tokenizer.json
+loading file added_tokens.json
+loading file special_tokens_map.json
+loading file tokenizer_config.json
+loading file chat_template.jinja
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+loading configuration file C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5\config.json
+`torch_dtype` is deprecated! Use `dtype` instead!
+Model config Qwen2Config {
+  "architectures": [
+    "Qwen2ForCausalLM"
+  ],
+  "attention_dropout": 0.0,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "hidden_act": "silu",
+  "hidden_size": 1536,
+  "initializer_range": 0.02,
+  "intermediate_size": 8960,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 32768,
+  "max_window_layers": 21,
+  "model_type": "qwen2",
+  "num_attention_heads": 12,
+  "num_hidden_layers": 28,
+  "num_key_value_heads": 2,
+  "pad_token_id": 151654,
+  "rms_norm_eps": 1e-06,
+  "rope_scaling": null,
+  "rope_theta": 1000000.0,
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "4.57.6",
+  "unsloth_fixed": true,
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+loading weights file C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5\model.safetensors
+Instantiating Qwen2ForCausalLM model under default dtype torch.bfloat16.
+Generate config GenerationConfig {
+  "eos_token_id": 151645,
+  "pad_token_id": 151654
+}
+
+target_dtype {target_dtype} is replaced by `CustomDtype.INT4` for 4-bit BnB quantization
+loading configuration file C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5\generation_config.json
+Generate config GenerationConfig {
+  "bos_token_id": 151643,
+  "do_sample": true,
+  "eos_token_id": [
+    151645,
+    151643
+  ],
+  "max_length": 32768,
+  "pad_token_id": 151654,
+  "repetition_penalty": 1.1,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+}
+
+Could not locate the custom_generate/generate.py inside C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5.
+PyTorch: setting up devices
+Tokenizing train dataset:   0%|          | 0/525 [00:00<?, ? examples/s]Tokenizing train dataset:  58%|¨€¨€¨€¨€¨€¨‚    | 306/525 [00:00<00:00, 2937.92 examples/s]Tokenizing train dataset: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 525/525 [00:00<00:00, 3139.71 examples/s]
+Truncating train dataset:   0%|          | 0/525 [00:00<?, ? examples/s]Truncating train dataset: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 525/525 [00:00<?, ? examples/s]
+Tokenizing eval dataset:   0%|          | 0/46 [00:00<?, ? examples/s]Tokenizing eval dataset: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 46/46 [00:00<00:00, 1744.61 examples/s]
+Truncating eval dataset:   0%|          | 0/46 [00:00<?, ? examples/s]Truncating eval dataset: 100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 46/46 [00:00<00:00, 43769.96 examples/s]
+Using auto half precision backend
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None}.
+The following columns in the Training set don't have a corresponding argument in `PeftModelForCausalLM.forward` and have been ignored: messages. If messages are not expected by `PeftModelForCausalLM.forward`,  you can safely ignore this message.
+***** Running training *****
+  Num examples = 525
+  Num Epochs = 2
+  Instantaneous batch size per device = 2
+  Total train batch size (w. parallel, distributed & accumulation) = 16
+  Gradient Accumulation steps = 8
+  Total optimization steps = 66
+  Number of trainable parameters = 18,464,768
+  0%|          | 0/66 [00:00<?, ?it/s]D:\Python\Lib\site-packages\torch\_dynamo\eval_frame.py:1263: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. Starting in PyTorch 2.9, calling checkpoint without use_reentrant will raise an exception. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+  2%|¨‡         | 1/66 [00:02<02:56,  2.72s/it]  3%|¨†         | 2/66 [00:05<02:38,  2.48s/it]  5%|¨…         | 3/66 [00:07<02:29,  2.37s/it]  6%|¨„         | 4/66 [00:09<02:25,  2.34s/it]  8%|¨‚         | 5/66 [00:11<02:21,  2.32s/it]                                                8%|¨‚         | 5/66 [00:11<02:21,  2.32s/it]  9%|¨         | 6/66 [00:14<02:18,  2.30s/it] 11%|¨€         | 7/66 [00:16<02:15,  2.30s/it] 12%|¨€¨‡        | 8/66 [00:25<04:16,  4.42s/it] 14%|¨€¨†        | 9/66 [00:29<04:13,  4.45s/it] 15%|¨€¨„        | 10/66 [00:32<03:35,  3.85s/it]                                                15%|¨€¨„        | 10/66 [00:32<03:35,  3.85s/it] 17%|¨€¨ƒ        | 11/66 [00:34<03:04,  3.35s/it] 18%|¨€¨‚        | 12/66 [00:36<02:40,  2.97s/it] 20%|¨€¨        | 13/66 [00:38<02:23,  2.71s/it] 21%|¨€¨€        | 14/66 [00:40<02:11,  2.53s/it] 23%|¨€¨€¨†       | 15/66 [00:43<02:05,  2.47s/it]                                                23%|¨€¨€¨†       | 15/66 [00:43<02:05,  2.47s/it] 24%|¨€¨€¨…       | 16/66 [00:45<02:00,  2.42s/it] 26%|¨€¨€¨„       | 17/66 [00:47<01:55,  2.35s/it] 27%|¨€¨€¨ƒ       | 18/66 [00:49<01:50,  2.29s/it] 29%|¨€¨€¨       | 19/66 [00:52<01:48,  2.31s/it] 30%|¨€¨€¨€       | 20/66 [00:54<01:45,  2.30s/it]                                                30%|¨€¨€¨€       | 20/66 [00:54<01:45,  2.30s/it] 32%|¨€¨€¨€¨‡      | 21/66 [00:56<01:44,  2.32s/it] 33%|¨€¨€¨€¨†      | 22/66 [00:59<01:41,  2.31s/it] 35%|¨€¨€¨€¨…      | 23/66 [01:01<01:39,  2.32s/it] 36%|¨€¨€¨€¨ƒ      | 24/66 [01:03<01:36,  2.30s/it] 38%|¨€¨€¨€¨‚      | 25/66 [01:06<01:33,  2.29s/it]                                                38%|¨€¨€¨€¨‚      | 25/66 [01:06<01:33,  2.29s/it] 39%|¨€¨€¨€¨      | 26/66 [01:08<01:30,  2.27s/it] 41%|¨€¨€¨€¨€      | 27/66 [01:10<01:29,  2.29s/it] 42%|¨€¨€¨€¨€¨‡     | 28/66 [01:12<01:25,  2.26s/it] 44%|¨€¨€¨€¨€¨…     | 29/66 [01:15<01:23,  2.25s/it] 45%|¨€¨€¨€¨€¨„     | 30/66 [01:17<01:21,  2.26s/it]                                                45%|¨€¨€¨€¨€¨„     | 30/66 [01:17<01:21,  2.26s/it] 47%|¨€¨€¨€¨€¨ƒ     | 31/66 [01:19<01:20,  2.29s/it] 48%|¨€¨€¨€¨€¨‚     | 32/66 [01:21<01:16,  2.26s/it] 50%|¨€¨€¨€¨€¨€     | 33/66 [01:23<01:11,  2.16s/it]The following columns in the Evaluation set don't have a corresponding argument in `PeftModelForCausalLM.forward` and have been ignored: messages. If messages are not expected by `PeftModelForCausalLM.forward`,  you can safely ignore this message.
+
+***** Running Evaluation *****
+  Num examples = 46
+  Batch size = 8
+{'loss': 4.143, 'grad_norm': 1.6722543239593506, 'learning_rate': 9.393939393939395e-05, 'entropy': 3.5096433639526365, 'num_tokens': 13462.0, 'mean_token_accuracy': 0.335732002556324, 'epoch': 0.15}
+{'loss': 3.0531, 'grad_norm': 3.4970297813415527, 'learning_rate': 8.636363636363637e-05, 'entropy': 3.072441190481186, 'num_tokens': 26860.0, 'mean_token_accuracy': 0.4687652185559273, 'epoch': 0.3}
+{'loss': 2.2067, 'grad_norm': 2.892665386199951, 'learning_rate': 7.878787878787879e-05, 'entropy': 2.2920180946588515, 'num_tokens': 39099.0, 'mean_token_accuracy': 0.6039327993988991, 'epoch': 0.46}
+{'loss': 1.611, 'grad_norm': 1.3249036073684692, 'learning_rate': 7.121212121212121e-05, 'entropy': 1.6924893409013748, 'num_tokens': 52259.0, 'mean_token_accuracy': 0.6999207481741905, 'epoch': 0.61}
+{'loss': 1.375, 'grad_norm': 1.1258594989776611, 'learning_rate': 6.363636363636364e-05, 'entropy': 1.46505446434021, 'num_tokens': 65854.0, 'mean_token_accuracy': 0.735488909482956, 'epoch': 0.76}
+{'loss': 1.228, 'grad_norm': 1.2320612668991089, 'learning_rate': 5.606060606060606e-05, 'entropy': 1.2745947256684302, 'num_tokens': 79036.0, 'mean_token_accuracy': 0.7568734243512154, 'epoch': 0.91}
+
+  0%|          | 0/6 [00:00<?, ?it/s][A
+ 33%|¨€¨€¨€¨†      | 2/6 [00:02<00:04,  1.07s/it][A
+ 50%|¨€¨€¨€¨€¨€     | 3/6 [00:03<00:03,  1.09s/it][A
+ 67%|¨€¨€¨€¨€¨€¨€¨ƒ   | 4/6 [00:05<00:02,  1.47s/it][A
+ 83%|¨€¨€¨€¨€¨€¨€¨€¨€¨† | 5/6 [00:06<00:01,  1.35s/it][A
+100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:07<00:00,  1.27s/it][A                                               
+                                             [A 50%|¨€¨€¨€¨€¨€     | 33/66 [01:33<01:11,  2.16s/it]
+100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:07<00:00,  1.27s/it][A
+                                             [ASaving model checkpoint to out/lora\checkpoint-33
+loading configuration file C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5\config.json
+Model config Qwen2Config {
+  "architectures": [
+    "Qwen2ForCausalLM"
+  ],
+  "attention_dropout": 0.0,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "hidden_act": "silu",
+  "hidden_size": 1536,
+  "initializer_range": 0.02,
+  "intermediate_size": 8960,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 32768,
+  "max_window_layers": 21,
+  "model_type": "qwen2",
+  "num_attention_heads": 12,
+  "num_hidden_layers": 28,
+  "num_key_value_heads": 2,
+  "pad_token_id": 151654,
+  "rms_norm_eps": 1e-06,
+  "rope_scaling": null,
+  "rope_theta": 1000000.0,
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "4.57.6",
+  "unsloth_fixed": true,
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+chat template saved in out/lora\checkpoint-33\chat_template.jinja
+tokenizer config file saved in out/lora\checkpoint-33\tokenizer_config.json
+Special tokens file saved in out/lora\checkpoint-33\special_tokens_map.json
+D:\Python\Lib\site-packages\torch\_dynamo\eval_frame.py:1263: UserWarning: torch.utils.checkpoint: the use_reentrant parameter should be passed explicitly. Starting in PyTorch 2.9, calling checkpoint without use_reentrant will raise an exception. use_reentrant=False is recommended, but if you need to preserve the current default behavior, you can pass use_reentrant=True. Refer to docs for more details on the differences between the two variants.
+  return fn(*args, **kwargs)
+ 52%|¨€¨€¨€¨€¨€¨‡    | 34/66 [01:36<02:49,  5.28s/it] 53%|¨€¨€¨€¨€¨€¨†    | 35/66 [01:38<02:18,  4.46s/it]                                                53%|¨€¨€¨€¨€¨€¨†    | 35/66 [01:38<02:18,  4.46s/it] 55%|¨€¨€¨€¨€¨€¨…    | 36/66 [01:41<01:54,  3.82s/it] 56%|¨€¨€¨€¨€¨€¨„    | 37/66 [01:43<01:37,  3.38s/it] 58%|¨€¨€¨€¨€¨€¨‚    | 38/66 [01:45<01:24,  3.01s/it] 59%|¨€¨€¨€¨€¨€¨    | 39/66 [01:48<01:16,  2.82s/it] 61%|¨€¨€¨€¨€¨€¨€    | 40/66 [01:50<01:11,  2.74s/it]                                                61%|¨€¨€¨€¨€¨€¨€    | 40/66 [01:50<01:11,  2.74s/it] 62%|¨€¨€¨€¨€¨€¨€¨‡   | 41/66 [01:52<01:04,  2.59s/it] 64%|¨€¨€¨€¨€¨€¨€¨†   | 42/66 [01:55<01:00,  2.51s/it] 65%|¨€¨€¨€¨€¨€¨€¨„   | 43/66 [01:57<00:56,  2.45s/it] 67%|¨€¨€¨€¨€¨€¨€¨ƒ   | 44/66 [01:59<00:52,  2.39s/it] 68%|¨€¨€¨€¨€¨€¨€¨‚   | 45/66 [02:02<00:49,  2.34s/it]                                                68%|¨€¨€¨€¨€¨€¨€¨‚   | 45/66 [02:02<00:49,  2.34s/it] 70%|¨€¨€¨€¨€¨€¨€¨   | 46/66 [02:04<00:46,  2.31s/it] 71%|¨€¨€¨€¨€¨€¨€¨€   | 47/66 [02:06<00:43,  2.29s/it] 73%|¨€¨€¨€¨€¨€¨€¨€¨†  | 48/66 [02:08<00:40,  2.27s/it] 74%|¨€¨€¨€¨€¨€¨€¨€¨…  | 49/66 [02:10<00:37,  2.22s/it] 76%|¨€¨€¨€¨€¨€¨€¨€¨„  | 50/66 [02:13<00:35,  2.24s/it]                                                76%|¨€¨€¨€¨€¨€¨€¨€¨„  | 50/66 [02:13<00:35,  2.24s/it] 77%|¨€¨€¨€¨€¨€¨€¨€¨ƒ  | 51/66 [02:15<00:33,  2.26s/it] 79%|¨€¨€¨€¨€¨€¨€¨€¨  | 52/66 [02:17<00:30,  2.21s/it] 80%|¨€¨€¨€¨€¨€¨€¨€¨€  | 53/66 [02:19<00:28,  2.23s/it] 82%|¨€¨€¨€¨€¨€¨€¨€¨€¨‡ | 54/66 [02:21<00:26,  2.20s/it] 83%|¨€¨€¨€¨€¨€¨€¨€¨€¨† | 55/66 [02:24<00:24,  2.20s/it]                                                83%|¨€¨€¨€¨€¨€¨€¨€¨€¨† | 55/66 [02:24<00:24,  2.20s/it] 85%|¨€¨€¨€¨€¨€¨€¨€¨€¨… | 56/66 [02:26<00:21,  2.15s/it] 86%|¨€¨€¨€¨€¨€¨€¨€¨€¨ƒ | 57/66 [02:28<00:19,  2.14s/it] 88%|¨€¨€¨€¨€¨€¨€¨€¨€¨‚ | 58/66 [02:30<00:17,  2.20s/it] 89%|¨€¨€¨€¨€¨€¨€¨€¨€¨ | 59/66 [02:32<00:15,  2.24s/it] 91%|¨€¨€¨€¨€¨€¨€¨€¨€¨€ | 60/66 [02:35<00:13,  2.29s/it]                                                91%|¨€¨€¨€¨€¨€¨€¨€¨€¨€ | 60/66 [02:35<00:13,  2.29s/it] 92%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨‡| 61/66 [02:37<00:11,  2.30s/it] 94%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨…| 62/66 [02:39<00:09,  2.30s/it] 95%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨„| 63/66 [02:42<00:06,  2.26s/it] 97%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨ƒ| 64/66 [02:44<00:04,  2.24s/it] 98%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨‚| 65/66 [02:46<00:02,  2.22s/it]                                                98%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨‚| 65/66 [02:46<00:02,  2.22s/it]100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 66/66 [02:48<00:00,  2.17s/it]The following columns in the Evaluation set don't have a corresponding argument in `PeftModelForCausalLM.forward` and have been ignored: messages. If messages are not expected by `PeftModelForCausalLM.forward`,  you can safely ignore this message.
+
+***** Running Evaluation *****
+  Num examples = 46
+  Batch size = 8
+{'eval_loss': 1.1074564456939697, 'eval_runtime': 9.773, 'eval_samples_per_second': 4.707, 'eval_steps_per_second': 0.614, 'eval_entropy': 1.1262365182240803, 'eval_num_tokens': 86514.0, 'eval_mean_token_accuracy': 0.7716641128063202, 'epoch': 1.0}
+{'loss': 1.1048, 'grad_norm': 1.060060977935791, 'learning_rate': 4.848484848484849e-05, 'entropy': 1.1432002354890873, 'num_tokens': 92110.0, 'mean_token_accuracy': 0.7754263404088143, 'epoch': 1.06}
+{'loss': 0.9769, 'grad_norm': 1.2787835597991943, 'learning_rate': 4.0909090909090915e-05, 'entropy': 1.0222720935940743, 'num_tokens': 104987.0, 'mean_token_accuracy': 0.795091013610363, 'epoch': 1.21}
+{'loss': 0.8944, 'grad_norm': 1.0377005338668823, 'learning_rate': 3.3333333333333335e-05, 'entropy': 0.9376457020640373, 'num_tokens': 118528.0, 'mean_token_accuracy': 0.8095438241958618, 'epoch': 1.37}
+{'loss': 0.819, 'grad_norm': 1.2679144144058228, 'learning_rate': 2.575757575757576e-05, 'entropy': 0.8778808534145355, 'num_tokens': 131605.0, 'mean_token_accuracy': 0.8201435655355453, 'epoch': 1.52}
+{'loss': 0.8201, 'grad_norm': 1.2600477933883667, 'learning_rate': 1.8181818181818182e-05, 'entropy': 0.8923543825745582, 'num_tokens': 144602.0, 'mean_token_accuracy': 0.8228832304477691, 'epoch': 1.67}
+{'loss': 0.759, 'grad_norm': 1.095522165298462, 'learning_rate': 1.0606060606060607e-05, 'entropy': 0.8015654519200325, 'num_tokens': 157989.0, 'mean_token_accuracy': 0.8358942434191704, 'epoch': 1.82}
+{'loss': 0.7855, 'grad_norm': 1.2096104621887207, 'learning_rate': 3.0303030303030305e-06, 'entropy': 0.8483506217598915, 'num_tokens': 170805.0, 'mean_token_accuracy': 0.8321935683488846, 'epoch': 1.97}
+
+  0%|          | 0/6 [00:00<?, ?it/s][A
+ 33%|¨€¨€¨€¨†      | 2/6 [00:01<00:02,  1.64it/s][A
+ 50%|¨€¨€¨€¨€¨€     | 3/6 [00:02<00:02,  1.18it/s][A
+ 67%|¨€¨€¨€¨€¨€¨€¨ƒ   | 4/6 [00:03<00:02,  1.01s/it][A
+ 83%|¨€¨€¨€¨€¨€¨€¨€¨€¨† | 5/6 [00:04<00:01,  1.06s/it][A
+100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:05<00:00,  1.09s/it][A                                               
+                                             [A100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 66/66 [02:55<00:00,  2.17s/it]
+100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 6/6 [00:05<00:00,  1.09s/it][A
+                                             [ASaving model checkpoint to out/lora\checkpoint-66
+loading configuration file C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5\config.json
+Model config Qwen2Config {
+  "architectures": [
+    "Qwen2ForCausalLM"
+  ],
+  "attention_dropout": 0.0,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "hidden_act": "silu",
+  "hidden_size": 1536,
+  "initializer_range": 0.02,
+  "intermediate_size": 8960,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 32768,
+  "max_window_layers": 21,
+  "model_type": "qwen2",
+  "num_attention_heads": 12,
+  "num_hidden_layers": 28,
+  "num_key_value_heads": 2,
+  "pad_token_id": 151654,
+  "rms_norm_eps": 1e-06,
+  "rope_scaling": null,
+  "rope_theta": 1000000.0,
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "4.57.6",
+  "unsloth_fixed": true,
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+chat template saved in out/lora\checkpoint-66\chat_template.jinja
+tokenizer config file saved in out/lora\checkpoint-66\tokenizer_config.json
+Special tokens file saved in out/lora\checkpoint-66\special_tokens_map.json
+
+
+Training completed. Do not forget to share your model on huggingface.co/models =)
+
+
+                                               100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 66/66 [02:56<00:00,  2.17s/it]100%|¨€¨€¨€¨€¨€¨€¨€¨€¨€¨€| 66/66 [02:56<00:00,  2.67s/it]
+Saving model checkpoint to out/lora
+loading configuration file C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5\config.json
+Model config Qwen2Config {
+  "architectures": [
+    "Qwen2ForCausalLM"
+  ],
+  "attention_dropout": 0.0,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "hidden_act": "silu",
+  "hidden_size": 1536,
+  "initializer_range": 0.02,
+  "intermediate_size": 8960,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 32768,
+  "max_window_layers": 21,
+  "model_type": "qwen2",
+  "num_attention_heads": 12,
+  "num_hidden_layers": 28,
+  "num_key_value_heads": 2,
+  "pad_token_id": 151654,
+  "rms_norm_eps": 1e-06,
+  "rope_scaling": null,
+  "rope_theta": 1000000.0,
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "4.57.6",
+  "unsloth_fixed": true,
+  "use_cache": true,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+chat template saved in out/lora\chat_template.jinja
+tokenizer config file saved in out/lora\tokenizer_config.json
+Special tokens file saved in out/lora\special_tokens_map.json
+chat template saved in out/lora\chat_template.jinja
+tokenizer config file saved in out/lora\tokenizer_config.json
+Special tokens file saved in out/lora\special_tokens_map.json
+{'eval_loss': 0.7928391098976135, 'eval_runtime': 7.2003, 'eval_samples_per_second': 6.389, 'eval_steps_per_second': 0.833, 'eval_entropy': 0.8414550224939982, 'eval_num_tokens': 173028.0, 'eval_mean_token_accuracy': 0.8275717397530874, 'epoch': 2.0}
+{'train_runtime': 176.1397, 'train_samples_per_second': 5.961, 'train_steps_per_second': 0.375, 'train_loss': 1.5092840646252488, 'epoch': 2.0}
+[metrics] {"model": "C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5", "rows_train": 525, "rows_eval": 46, "epochs": 2.0, "per_device_batch": 2, "grad_accum": 8, "effective_batch": 16, "lr": 0.0001, "max_len": 768, "global_steps": 66, "train_runtime_s": 176.1, "train_samples_per_s": 5.961, "peak_vram_alloc_mb": 4182.6, "peak_vram_reserved_mb": 13632.0}
+saved: out/lora
+EXIT=0

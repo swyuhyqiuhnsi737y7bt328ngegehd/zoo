@@ -1,0 +1,29 @@
+# 运行产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 训练产物（体积大，按需重训）
+out/lora*/
+out/lora/
+out/*.safetensors
+out/checkpoint-*/
+.wheels/
+*.gguf
+*.bin
+*.pt
+
+# 会话与临时状态
+out/session.json
+out/q_table_test.json
+out/*.tmp
+*.log
+
+# 版权与外部语料：SCP 译文仅作本地文风参考，不入库
+data/style_scp.jsonl
+
+# 系统杂项
+.DS_Store
+Thumbs.db

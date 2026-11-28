@@ -1,0 +1,9 @@
+# 符号层 / 行为层：零依赖，标准库即可
+# 语言层（可选）：
+torch>=2.7
+transformers>=4.45
+peft>=0.13
+trl>=0.12
+datasets>=3.0
+accelerate>=1.0
+bitsandbytes>=0.44

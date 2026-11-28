@@ -1,0 +1,18 @@
+W1128 15:56:13.529000 10812 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+`torch_dtype` is deprecated! Use `dtype` instead!
+[1] 第1夜 生成 113 字
+[2] 第1夜 生成 126 字
+[3] 第5夜 生成 82 字
+[4] 第5夜 生成 99 字
+[5] 第6夜 生成 164 字
+saved: out/lora_samples.md
+EXIT_LORA=0
+W1128 15:56:53.849000 19304 site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+`torch_dtype` is deprecated! Use `dtype` instead!
+[1] 第1夜 生成 477 字
+[2] 第1夜 生成 168 字
+[3] 第5夜 生成 262 字
+[4] 第5夜 生成 203 字
+[5] 第6夜 生成 237 字
+saved: out/base_samples.md
+EXIT_BASE=0
