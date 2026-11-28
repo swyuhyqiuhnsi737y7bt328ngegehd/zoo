@@ -275,6 +275,36 @@ def build_entity_quiz(n=80, seed=31):
     return rows
 
 
+# ---------------- 长记录 ----------------
+def build_sft_long(n=1200, seed=77):
+    """300–500 字的巡逻记录，用于解决篇幅不足。"""
+    rng = random.Random(seed)
+    rows = []
+    for i in range(n):
+        diff = rng.choice(["普通", "普通", "困难", "地狱"])
+        cap = rules.DIFFICULTY[diff]["cap"]
+        night = rng.randint(2, 7)
+        cp = rng.randint(10, min(85, cap))
+        scene = rng.choice(["黑夜状态", "猩红状态", "扭曲状态"]) if night >= 5 else "黑夜状态"
+        st = GameState(difficulty=diff)
+        st.night, st.cp, st.scene, st.t = night, cp, scene, rng.randint(0, 500)
+        st.location = rng.choice(rules.PARKS + ["值班室"])
+        for p in rng.sample(rules.PARKS, rng.randint(0, 3)):
+            st.parks[p].anomaly = "异常园区"
+            st.parks[p].lock = "封锁园区"
+        body = narrator.compose_long(st, seed=rng.randint(0, 10**6))
+        NL = chr(10)
+        prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / CP {st.cp}% / 位置：{st.location}。" + NL
+                  + "写一段 300–500 字的巡逻记录，分 3–4 段。" + NL
+                  + "只允许使用上面给出的数字；不得新增任何量值、动物、地点或状态名。")
+        rows.append({"messages": [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": prompt},
+            {"role": "assistant", "content": body},
+        ], "meta": {"type": "sft_long", "seed": i, "night": night}})
+    return rows
+
+
 # ---------------- 文风样本 ----------------
 def build_style(limit=400):
     rows = []
@@ -313,6 +343,7 @@ def main():
     judge_rows = build_judge()
     manual_rows = build_manual()
     sft_rows = build_sft(args.sft)
+    long_rows = build_sft_long(max(400, args.sft // 2))
     style_rows = build_style()
     correction_rows = build_correction()
     quiz_rows = build_entity_quiz()
@@ -321,7 +352,7 @@ def main():
     for name, rows in [("qa", qa_rows), ("judge", judge_rows),
                        ("manual", manual_rows), ("sft", sft_rows),
                        ("correction", correction_rows), ("entity_quiz", quiz_rows),
-                       ("refusal", refusal_rows)]:
+                       ("refusal", refusal_rows), ("sft_long", long_rows)]:
         tr, ev = split(rows)
         write_jsonl(f"{OUT}/{name}.jsonl", tr)
         write_jsonl(f"{OUT}/eval/{name}_eval.jsonl", ev)
@@ -331,7 +362,7 @@ def main():
     stats = {"qa": len(qa_rows), "judge": len(judge_rows),
              "manual": len(manual_rows), "sft": len(sft_rows),
              "correction": len(correction_rows), "entity_quiz": len(quiz_rows),
-             "refusal": len(refusal_rows),
+             "refusal": len(refusal_rows), "sft_long": len(long_rows),
              "style": len(style_rows)}
     with open(f"{OUT}/stats.json", "w", encoding="utf-8") as f:
         json.dump(stats, f, ensure_ascii=False, indent=1)

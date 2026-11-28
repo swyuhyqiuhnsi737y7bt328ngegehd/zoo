@@ -172,6 +172,31 @@ def compose(st: GameState, beat: str = "arrive", where: str | None = None,
     return "\n\n".join(p for p in parts if p)
 
 
+def compose_long(st: GameState, seed: int | None = None) -> str:
+    """长记录：300–500 字，多个场景节拍拼接，事实仍只来自状态。"""
+    rng = random.Random(seed if seed is not None else hash((st.night, st.t, "long")))
+    here = st.location
+    beats = rng.sample(["arrive", "look", "radio", "read", "intercom", "mirror", "descend"], 6)
+    paras = [_pick(rng, OPENERS[st.scene]).format(clock=st.clock(), n=rng.randint(2, 9))]
+    for b in beats:
+        text = compose(st, b, here, seed=rng.randint(0, 10**6))
+        blocks = [x for x in text.split(chr(10) + chr(10)) if x.strip()]
+        if len(blocks) >= 2:
+            paras.append(blocks[1])
+    while len("".join(paras)) < 300:
+        text = compose(st, rng.choice(["look", "read", "intercom", "mirror"]), here,
+                       seed=rng.randint(0, 10**6))
+        blocks = [x for x in text.split(chr(10) + chr(10)) if x.strip()]
+        if len(blocks) >= 2:
+            paras.append(blocks[1])
+        else:
+            break
+    if rng.random() < 0.7:
+        paras.append("（手册空白处有新出现的字：*%s*）" % _pick(rng, HANDS))
+    paras.append(_pick(rng, CLOSERS.get(st.stage(), CLOSERS["清醒"])))
+    return (chr(10) + chr(10)).join(paras)
+
+
 def manual_entry(title: str, body: str, polluted: bool = False) -> str:
     """生成一条手册条目（可含污染），格式与真条目完全一致。"""
     header = f"【{title}】"

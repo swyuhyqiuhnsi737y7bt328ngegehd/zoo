@@ -49,6 +49,8 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--max-len", type=int, default=768)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--resume-adapter", default=None,
+                    help="从已有 LoRA 适配器继续训练（如 out/lora_v6）")
     args = ap.parse_args()
 
     import torch
@@ -87,7 +89,14 @@ def main():
         trust_remote_code=True,
     )
 
-    peft_cfg = LoraConfig(
+    resume = None
+    if args.resume_adapter and os.path.isdir(args.resume_adapter):
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.resume_adapter, is_trainable=True)
+        resume = args.resume_adapter
+        print("resumed adapter:", resume)
+
+    peft_cfg = None if resume else LoraConfig(
         r=16, lora_alpha=32, lora_dropout=0.05, bias="none",
         task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj",

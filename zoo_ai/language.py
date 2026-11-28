@@ -66,7 +66,7 @@ class Language:
         self._model.eval()
         return self
 
-    def generate(self, prompt: str, max_new_tokens: int = 300, temperature: float = 0.7) -> str:
+    def generate(self, prompt: str, max_new_tokens: int = 700, temperature: float = 0.7) -> str:
         if self._model is None:
             self.load()
         import torch
@@ -89,10 +89,10 @@ class Language:
         rng = random.Random(f"{st.night}-{st.clock()}-{here}")
         nouns = list(world.PARK_ENTITIES.get(here, world.OBJECTS)) + rng.sample(world.OBJECTS, 5)
         prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / CP {st.cp:.0f}% / 位置：{here}。"
-                  + NL + f"动作：{beat}。" + NL + "写一段 80–140 字的巡逻记录。" + NL
+                  + NL + f"动作：{beat}。" + NL + "写一段 300–500 字的巡逻记录，分 3–4 段。" + NL
                   + "可用名词：" + "、".join(nouns) + "。" + NL
                   + "只允许使用上面给出的数字与可用名词；不得新增任何量值、动物、地点或状态名。")
-        raw = self.generate(prompt)
+        raw = self.generate(prompt, max_new_tokens=700)
         clean, vs = guard.sanitize(raw, st)
         if clean:
             return Result(clean, "model", [str(v) for v in vs], raw)

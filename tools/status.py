@@ -19,8 +19,17 @@ import time
 
 MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 CACHE = os.path.expanduser("~/.cache/huggingface/hub/models--Qwen--Qwen3-4B-Instruct-2507")
-OUT = "out/lora_v6"
-LOG = "out/train_v6.log"
+OUT = "out/lora_v6_1"
+LOG = "out/train_v6_1.log"
+
+
+def latest():
+    dirs = [d for d in glob.glob("out/lora_v*") if os.path.isdir(d)]
+    if not dirs:
+        return OUT, LOG
+    d = max(dirs, key=os.path.getmtime)
+    name = os.path.basename(d).replace("lora_", "")
+    return d, f"out/train_{name}.log"
 
 
 def human(n: float) -> str:
@@ -95,6 +104,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--watch", type=int, default=0)
     args = ap.parse_args()
+    global OUT, LOG
+    OUT, LOG = latest()
 
     while True:
         d_done, d_label, actual, expected = download_state()
@@ -108,7 +119,7 @@ def main():
             print(f"下载：{d_label}  {human(actual)}")
 
         if t_state == "done":
-            print("训练：完成  → out/lora_v6/adapter_model.safetensors")
+            print(f"训练：完成  → {OUT}/adapter_model.safetensors")
         elif t_state == "running":
             pct = f"{step/total*100:.0f}%" if total else "?"
             print(f"训练：进行中  {step}/{total} 步 ({pct})")
