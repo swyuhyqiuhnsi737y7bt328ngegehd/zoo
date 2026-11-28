@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """
 巡逻终端 CLI 桥：选项队列 / 主持人轮询。

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """规则问答：可直接用于 CLI，也是 SFT 数据的事实源。"""
 

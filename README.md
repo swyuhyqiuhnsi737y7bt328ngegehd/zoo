@@ -176,6 +176,19 @@ python terminal/zoo_supervisor.py             # 起终端
 python -m zoo_ai.bridge --ui terminal --watch # 点击即推进
 ```
 
+## 许可证
+
+本项目以 **Apache License 2.0** 发布，见 `LICENSE` 与 `NOTICE`。
+
+使用的第三方组件（PyTorch / Transformers / PEFT / TRL / Datasets / Accelerate /
+bitsandbytes / huggingface_hub / Qwen2.5 基座）及其许可证，逐项列在
+`THIRD_PARTY_NOTICES.md`。要点：
+
+- 符号层与行为层**零第三方依赖**，仅标准库；
+- LoRA 适配器以 Apache-2.0 发布，基座模型单独获取；
+- 仓库不含 SCP 译文；`data/style_scp.jsonl` 已被 `.gitignore` 排除；
+- 架构参考 PyBot（Apache-2.0），未复制代码。
+
 ## 目录
 
 ```

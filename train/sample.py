@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """用 LoRA 适配器生成样例巡逻记录（第 1/5/6 夜）。
 

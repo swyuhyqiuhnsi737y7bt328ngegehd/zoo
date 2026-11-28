@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """语言层评测：基础模型 vs LoRA vs LoRA+闸门。
 

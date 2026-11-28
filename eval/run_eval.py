@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """评测：符号层准确率 + 语言层抽样生成。"""
 from __future__ import annotations

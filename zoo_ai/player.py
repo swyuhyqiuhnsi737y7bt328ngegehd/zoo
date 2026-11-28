@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """自动巡逻员：只用规则决策，不看底牌，产出可复盘日志。"""
 from __future__ import annotations

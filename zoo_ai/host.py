@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """主持循环：把意图结算成世界变化，再交给叙事层表述。"""
 from __future__ import annotations

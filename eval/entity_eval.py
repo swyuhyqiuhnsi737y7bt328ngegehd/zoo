@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """实体幻觉专项评测：同一批"诱导性"提示词，比较 v2 / v3 / 闸门。
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """语言层 LoRA 微调（Qwen2.5-1.5B-Instruct）。
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """仲裁器：多个模块各自提议一句话，按「合规 > 信息 > 风险提示 > 文采」择优。
 

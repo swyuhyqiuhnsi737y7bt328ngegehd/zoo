@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """唯一真值：夜次、时刻、CP、场景、园区、路段、旗标、结局。"""
 from __future__ import annotations

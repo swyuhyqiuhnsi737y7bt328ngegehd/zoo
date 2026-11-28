@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """符号层的硬性验收：数值、联动、判别、结局。"""
 import os

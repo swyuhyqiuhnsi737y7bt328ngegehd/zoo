@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """意图解析：把自由输入压成可结算的动作。"""
 from __future__ import annotations

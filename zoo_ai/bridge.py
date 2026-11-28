@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """终端桥 v2：巡逻终端 ⇄ 守夜人三层认知。
 

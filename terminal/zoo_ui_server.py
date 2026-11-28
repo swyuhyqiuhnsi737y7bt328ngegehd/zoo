@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """
 《动物园巡逻计划》巡逻终端 —— 本地 UI 服务（仅 127.0.0.1，无外网）

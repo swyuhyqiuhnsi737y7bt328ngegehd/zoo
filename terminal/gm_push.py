@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """
 主持人推送工具：把叙事、选项、手册页推到巡逻终端。

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """规则常量：全部取自知识库《动物园巡逻计划》第四、五、七、八章。"""
 

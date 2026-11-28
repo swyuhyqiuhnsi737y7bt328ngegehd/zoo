@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """命令行：demo / play / judge / ask / rules"""
 from __future__ import annotations

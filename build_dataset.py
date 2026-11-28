@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """从知识库确定性地构建训练/评测数据。
 
@@ -294,11 +295,15 @@ def split(rows, ratio=0.15, seed=3):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sft", type=int, default=1200)
+    args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     qa_rows = build_qa()
     judge_rows = build_judge()
     manual_rows = build_manual()
-    sft_rows = build_sft()
+    sft_rows = build_sft(args.sft)
     style_rows = build_style()
     correction_rows = build_correction()
     quiz_rows = build_entity_quiz()

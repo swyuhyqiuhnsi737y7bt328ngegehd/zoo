@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """样例审计：数字是否被改写、是否出现知识库外的数字、是否回吐提示词。
 

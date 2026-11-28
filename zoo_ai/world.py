@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """封闭世界词表：这座动物园里允许出现的东西。
 

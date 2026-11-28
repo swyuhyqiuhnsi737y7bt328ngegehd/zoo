@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """事实闸门：语言层写出任何东西，都要先过这一关。
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """真伪判定：每条结论都带可复核特征，不做黑箱打分。"""
 from __future__ import annotations

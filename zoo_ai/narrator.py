@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """叙事合成：SCP 文风——临床、克制、数字先行，人声突然出现又消失。"""
 from __future__ import annotations

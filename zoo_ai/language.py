@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """语言层：本地 LoRA 生成叙事，全部输出必须过 guard；不合格就回退模板。
 

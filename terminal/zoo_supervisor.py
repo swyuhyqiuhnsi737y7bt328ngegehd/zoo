@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
 """巡逻终端守护进程：crash 自动重启，端口占用自动等待。"""
 import os
