@@ -149,7 +149,7 @@ out/           演示记录、评测报告、Q 表
 
 ## 模型权重
 
-LoRA v2 已上传 HuggingFace（私有）：<https://huggingface.co/GZC-unoffical/night-watch-lora>
+LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffical/night-watch-lora>
 仓库只留配置与指标，权重从 HF 拉取。
 
 ## 自由输入
