@@ -166,6 +166,14 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 问：CP 60% 是什么阶段   规则问答
 ```
 
+## 一键启动游戏
+
+Windows 双击 `start_zoo.bat`：停旧进程 → 起终端 → 初始化第一夜 → 起主持人桥 → 打开浏览器。
+
+- `start_zoo.bat --keep`：保留当前进度，从上次的夜次继续；
+- `stop_zoo.bat`：停止服务；
+- 日志：`terminal/server.log`、`terminal/bridge.log`。
+
 ## 训练状态
 
 ```bash
