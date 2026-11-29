@@ -29,6 +29,10 @@ class GameSession:
     def load_model(self):
         if not self.use_model or self._lang_failed:
             return None
+        from .language import ADAPTER
+        if self.adapter is None and ADAPTER is None:
+            self._lang_failed = True
+            return None
         if self._lang is None:
             try:
                 from .language import ADAPTER, Language
