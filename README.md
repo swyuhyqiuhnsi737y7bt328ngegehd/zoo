@@ -171,6 +171,16 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 双击 `start_gui.bat`：原生窗口，语言层优先（4B，首次加载约 30 秒）。
 双击 `start_gui_fast.bat`：模板叙事，秒开。
 
+## GGUF / llama.cpp 后端（推荐）
+
+1. 合并 LoRA：`python tools/merge_lora.py <基座> out/lora_v6_21 out/merged_v6_21`
+2. 转 GGUF：`python tools/llama.cpp/convert_hf_to_gguf.py out/merged_v6_21 --outfile out/nightwatch-f16.gguf --outtype f16`
+3. 量化：`python tools/quantize_gguf.py out/nightwatch-f16.gguf out/nightwatch-q4km.gguf`
+4. 建 Ollama 模型：`ollama create nightwatch -f Modelfile`
+5. 启动界面：`start_gui.bat`（自动检测 Ollama；没有则回退模板）
+
+实测：RTX 5060 Ti，100% GPU，约 **8 秒 / 890 字**（约 73 tok/s）。
+
 ## 打包单文件 exe
 
 ```bat

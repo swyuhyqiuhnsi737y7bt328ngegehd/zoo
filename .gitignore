@@ -33,3 +33,9 @@ dist/
 *.build/
 *.dist/
 *.onefile-build/
+
+# GGUF / 合并权重 / llama.cpp 源码
+out/*.gguf
+out/merged_*/
+tools/llama.cpp/
+tools/llama.cpp.zip

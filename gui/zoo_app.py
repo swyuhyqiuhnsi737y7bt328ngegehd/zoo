@@ -249,7 +249,7 @@ class Window(QMainWindow):
         self.run_action(mapping[it.kind])
 
     def on_result(self, res: dict):
-        self.set_busy(False, "就绪")
+        self.set_busy(False, f"就绪 · {res.get('source','—')}")
         if "error" in res:
             self.append_narration("错误", res["error"])
             return
