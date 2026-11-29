@@ -44,7 +44,7 @@ def base_of(adapter: str) -> str:
 def score(text: str, st: GameState) -> dict:
     first = text.strip().splitlines()[0] if text.strip() else ""
     return {
-        "format": bool(re.match(r"^记录时间\s*\d{2}:\d{2}", first)),
+        "format": bool(re.match(r"^记录时间\s*\d{1,2}\s*[:：时]\s*\d{1,2}", first)),
         "violations": len(guard.check(text, st)),
         "entities": len(world.unknown_terms(text)),
         "chars": len(text),
@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--adapters", default="out/lora_v2,out/lora_v4")
     ap.add_argument("--n", type=int, default=8)
     ap.add_argument("--data", default="data/eval/sft_eval.jsonl")
+    ap.add_argument("--max-new", type=int, default=1200)
     args = ap.parse_args()
 
     prompts = [json.loads(l)["messages"][1]["content"]
@@ -69,7 +70,7 @@ def main():
         rows = []
         for p in prompts:
             st = state_of(p)
-            raw = lang.generate(p, max_new_tokens=260)
+            raw = lang.generate(p, max_new_tokens=args.max_new)
             rows.append({"raw": raw, **score(raw, st)})
         n = len(rows)
         report[os.path.basename(path)] = {

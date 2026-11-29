@@ -19,7 +19,7 @@ from .state import GameState
 
 BASE_MODEL = ("C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/"
               "snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5")
-ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "lora_v6_1")
+ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "lora_v6_2")
 
 SYSTEM = ("你是「守夜人」，动物园收容矩阵的夜间巡逻系统。"
           "文风：临床、克制、允许出现上一任巡逻员的手写人声。"
@@ -38,8 +38,18 @@ class Result:
 class Language:
     def __init__(self, base: str = BASE_MODEL, adapter: str | None = ADAPTER,
                  quantize: bool = False):
-        self.base = base
         self.adapter = adapter if adapter and os.path.isdir(adapter) else None
+        self.base = base
+        if self.adapter:
+            # 适配器自带的基座路径优先，避免 1.5B/4B 混用导致形状不匹配
+            try:
+                import json as _json
+                cfg = os.path.join(self.adapter, "adapter_config.json")
+                b = _json.load(open(cfg, encoding="utf-8")).get("base_model_name_or_path")
+                if b:
+                    self.base = b
+            except Exception:
+                pass
         self.quantize = quantize
         self._model = None
         self._tok = None
@@ -66,7 +76,8 @@ class Language:
         self._model.eval()
         return self
 
-    def generate(self, prompt: str, max_new_tokens: int = 1200, temperature: float = 0.7) -> str:
+    def generate(self, prompt: str, max_new_tokens: int = 1200, temperature: float = 0.7,
+                 min_new_tokens: int = 0) -> str:
         if self._model is None:
             self.load()
         import torch
@@ -77,6 +88,7 @@ class Language:
         ids = self._tok(text, return_tensors="pt").to(self._model.device)
         with torch.no_grad():
             out = self._model.generate(**ids, max_new_tokens=max_new_tokens,
+                                       min_new_tokens=min_new_tokens or None,
                                        do_sample=temperature > 0, temperature=temperature,
                                        top_p=0.9, repetition_penalty=1.15,
                                        no_repeat_ngram_size=4,
@@ -93,7 +105,7 @@ class Language:
                   + NL + f"动作：{beat}。" + NL + "写一段 600–1000 字的巡逻记录，覆盖 5 个园区，分 5–7 段。" + NL
                   + "可用名词：" + "、".join(nouns) + "。" + NL
                   + "只允许使用上面给出的数字与可用名词；不得新增任何量值、动物、地点或状态名。")
-        raw = self.generate(prompt, max_new_tokens=1200)
+        raw = self.generate(prompt, max_new_tokens=1200, min_new_tokens=550)
         clean, vs = guard.sanitize(raw, st)
         if clean:
             return Result(clean, "model", [str(v) for v in vs], raw)
