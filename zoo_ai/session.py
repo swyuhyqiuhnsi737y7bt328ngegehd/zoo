@@ -104,11 +104,17 @@ class GameSession:
         else:
             beat = "arrive"
         text, source = self.narrate(beat, self.st.location)
+        model_choices = None
+        if self.use_model and self._lang is not None and hasattr(self._lang, "choices"):
+            try:
+                model_choices = self._lang.choices(self.st)
+            except Exception:
+                model_choices = None
         self.log.append(f"[{self.st.clock()}] {action.get('kind')} {action.get('target','')} · {source}")
         return {
             "text": text,
             "source": source,
-            "choices": self.choices(),
+            "choices": model_choices or self.choices(),
             "status": self.st.snapshot(),
             "audit": turn.audit,
             "ending": turn.ending,

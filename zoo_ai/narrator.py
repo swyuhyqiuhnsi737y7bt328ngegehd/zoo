@@ -224,6 +224,37 @@ def compose_route(st: GameState, seed: int | None = None) -> str:
     return text
 
 
+def compose_scoped(st: GameState, where: str, seed: int | None = None) -> str:
+    """单园区记录：300–500 字，只写当前所在园区，不遍历全园。"""
+    rng = random.Random(seed if seed is not None else hash((st.night, st.t, where, "scoped")))
+    imag = PARK_IMAGERY.get(where, PARK_IMAGERY["值班室"])
+    park = st.parks.get(where)
+    paras = [_pick(rng, OPENERS[st.scene]).format(clock=st.clock(), n=rng.randint(2, 9))]
+    if park:
+        paras.append(f"{where}，{park.lock}，{park.anomaly}。")
+    pool = list(imag)
+    rng.shuffle(pool)
+    i = 0
+    while len((chr(10) + chr(10)).join(paras)) < 300 and i < len(pool):
+        paras.append(pool[i].format(n=rng.randint(3, 17)))
+        i += 1
+    j = 0
+    while len((chr(10) + chr(10)).join(paras)) < 300 and j < 3:
+        t2 = compose(st, ["read", "radio", "intercom", "look"][j % 4], where,
+                     seed=rng.randint(0, 10**6))
+        blocks = [x for x in t2.split(chr(10) + chr(10)) if x.strip()]
+        if len(blocks) >= 2:
+            paras.append(blocks[1])
+        j += 1
+    if rng.random() < 0.5:
+        paras.append(_pick(rng, ACTIONS[rng.choice(["radio", "intercom"])]).format(
+            where=where, img="", n=0).strip())
+    if rng.random() < 0.6:
+        paras.append("（手册空白处有新出现的字：*%s*）" % _pick(rng, HANDS))
+    paras.append(_pick(rng, CLOSERS.get(st.stage(), CLOSERS["清醒"])))
+    return (chr(10) + chr(10)).join(p for p in paras if p)
+
+
 def manual_entry(title: str, body: str, polluted: bool = False) -> str:
     """生成一条手册条目（可含污染），格式与真条目完全一致。"""
     header = f"【{title}】"

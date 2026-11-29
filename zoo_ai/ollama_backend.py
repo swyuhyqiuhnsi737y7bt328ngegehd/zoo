@@ -40,6 +40,63 @@ class OllamaNarrator:
         except Exception:
             return False
 
+    def choices(self, st, n: int = 4):
+        """让模型提议行动，符号层负责校验；不合格返回 None 由调用方回退。"""
+        from . import rules
+        parks = "、".join(f"{p}({st.parks[p].lock}/{st.parks[p].anomaly})" for p in rules.PARKS)
+        prompt = (f"当前：第{st.night}夜 {st.clock()} {st.scene}，CP {st.cp:.0f}%，位置 {st.location}。" + chr(10)
+                  + f"园区：{parks}。" + chr(10)
+                  + f"给出 {n} 个玩家此刻可以执行的行动，只输出 JSON 数组，每项："
+                  + '{"label":"短标签","kind":"move|look|read|hide|wait|terminal","target":"园区或页面"}' + "。"
+                  + "kind 只能是给定枚举；move/look 的 target 必须是上面六个园区或值班室；不要解释。")
+        body = {"model": self.model, "stream": False,
+                "messages": [{"role": "system", "content": "你是选项生成器，只输出 JSON，不要任何解释。"},
+                             {"role": "user", "content": prompt}],
+                "options": {"temperature": 0.4, "top_p": 0.9, "num_predict": 240}}
+        req = urllib.request.Request(self.host + "/api/chat",
+                                     data=json.dumps(body).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                text = (json.load(r).get("message") or {}).get("content", "")
+            start, end = text.find("["), text.rfind("]")
+            items = json.loads(text[start:end + 1])
+        except Exception:
+            return None
+
+        out = []
+        kinds = {"move", "look", "read", "hide", "wait", "terminal"}
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            kind = str(it.get("kind", "")).strip()
+            target = str(it.get("target", "")).strip()
+            label = str(it.get("label", "")).strip()[:24]
+            if kind not in kinds or not label:
+                continue
+            if kind in ("move", "look"):
+                if target not in list(rules.PARKS) + ["值班室"]:
+                    continue
+                desc = (f"{st.parks[target].lock} / {st.parks[target].anomaly}"
+                        if target in st.parks else "值班室")
+                act = {"kind": kind, "target": target}
+            elif kind == "read":
+                act = {"kind": "read", "page": target or "规则"}
+                desc = "核对规则"
+            elif kind == "hide":
+                act = {"kind": "hide"}
+                desc = "等待状态结束"
+            elif kind == "terminal":
+                act = {"kind": "terminal", "cmd": "block_all"}
+                desc = "相邻路段同步封锁"
+            else:
+                act = {"kind": "wait", "seconds": 30}
+                desc = "停留三十秒"
+            out.append({"label": label, "desc": desc, "act": act})
+            if len(out) >= n:
+                break
+        return out or None
+
     def narrate(self, st, beat: str = "arrive", where: str | None = None) -> Result:
         NL = chr(10)
         here = where or st.location
