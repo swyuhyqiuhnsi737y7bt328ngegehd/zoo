@@ -177,7 +177,7 @@ class GameSession:
         return {
             "text": text,
             "source": source,
-            "choices": model_choices or self.choices(),
+            "choices": (model_choices if model_choices and len(model_choices) >= 2 else self.choices()),
             "manual": manual,
             "notes": self.notes,
             "effects_ok": eff_ok,

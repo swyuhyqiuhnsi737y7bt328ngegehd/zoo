@@ -52,10 +52,15 @@ def _validate_choices(items, st, n=4):
             continue
         kind = str(it.get("kind", "")).strip()
         target = str(it.get("target", "")).strip()
-        label = str(it.get("label", "")).strip()[:24]
+        label = str(it.get("label", "")).strip()
+        for sep in ("。", "；", "，"):
+            label = label.split(sep)[0]
+        label = label[:14]
         if kind not in kinds or not label:
             continue
         if kind in ("move", "look") and target not in list(rules.PARKS) + ["值班室"]:
+            continue
+        if kind == "move" and target == st.location:
             continue
         if kind == "read" and target not in ("规则", "打卡点", "签名栏", "猩红协议", "附条"):
             target = "规则"
@@ -105,8 +110,9 @@ class OllamaNarrator:
     def act_pack(self, st, beat: str = "arrive", where: str | None = None, n: int = 4):
         """叙事用散文提示词（长、稳），选项与 effects 用一次短 JSON 调用。"""
         res = self.narrate(st, beat, where)
-        extra = self._extras(st, res.text, n)
-        return {"text": res.text, "source": res.source, "violations": res.violations,
+        text = _dedupe(res.text)
+        extra = self._extras(st, text, n)
+        return {"text": text, "source": res.source, "violations": res.violations,
                 "choices": extra.get("choices"), "manual": extra.get("manual", ""),
                 "effects": extra.get("effects", {})}
 
@@ -171,7 +177,10 @@ class OllamaNarrator:
                 continue
             kind = str(it.get("kind", "")).strip()
             target = str(it.get("target", "")).strip()
-            label = str(it.get("label", "")).strip()[:24]
+            label = str(it.get("label", "")).strip()
+        for sep in ("。", "；", "，"):
+            label = label.split(sep)[0]
+        label = label[:14]
             if kind not in kinds or not label:
                 continue
             if kind in ("move", "look"):
@@ -205,8 +214,14 @@ class OllamaNarrator:
         NL = chr(10)
         here = where or st.location
         prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / CP {st.cp:.0f}% / 位置：{here}。" + NL
-                  + f"动作：{beat}（{here}）。" + NL
-                  + f"只写 {here}，300–500 字，不要写其他园区。" + NL
+                  + "动作：" + {
+                      "arrive": f"到达{here}，把到达和第一眼观察写在同一段记录里",
+                      "checkin": f"在{here}打卡，并记录现场观察",
+                      "look": f"停在{here}观察，不要写「到达」",
+                      "read": f"在{here}翻手册，顺带记录现场",
+                      "hide": f"在{here}反锁停留，记录门内的情况",
+                  }.get(beat, f"在{here}行动") + "。" + NL
+                  + f"只写 {here}，300–500 字，不要写其他园区，不要重复「到达」以外的开场。" + NL
                   + "只使用简体中文，不得出现繁体字；只允许使用上面给出的数字；"
                   + "不得新增任何量值、动物、地点或状态名。")
         body = {
