@@ -1,5 +1,5 @@
 {
- "seq": 2,
+ "seq": 3,
  "pending": null,
  "history": [
   {
@@ -9,6 +9,10 @@
   {
    "seq": 2,
    "text": "去灵长馆"
+  },
+  {
+   "seq": 3,
+   "text": "去爬行馆"
   }
  ]
 }

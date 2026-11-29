@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--max-len", type=int, default=768)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--no-eval", action="store_true", help="跳过验证集，避免长序列 OOM")
     ap.add_argument("--resume-adapter", default=None,
                     help="从已有 LoRA 适配器继续训练（如 out/lora_v6）")
     args = ap.parse_args()
@@ -111,7 +112,7 @@ def main():
         learning_rate=args.lr,
         logging_steps=5,
         save_strategy="epoch",
-        eval_strategy="epoch",
+        eval_strategy="no" if args.no_eval else "epoch",
         max_length=args.max_len,
         gradient_checkpointing=cuda,
         bf16=cuda,
