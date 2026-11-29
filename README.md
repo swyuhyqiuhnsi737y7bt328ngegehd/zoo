@@ -172,6 +172,12 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 按 `F11` 切换全屏，`Esc` 退出全屏；加 `--windowed` 可窗口启动。
 双击 `start_gui_fast.bat`：模板叙事，秒开。
 
+## v6.22 与 JSON 协议
+
+语言层一次调用返回 JSON：`{"narration": "...", "choices": [...], "manual": "..."}`。
+符号层负责校验 action 枚举与园区名，非法项直接丢弃；叙事过事实闸门，
+重复句由 `_dedupe()` 删除。选项由模型生成，不再固定为「前往 X」。
+
 ## GGUF / llama.cpp 后端（推荐）
 
 1. 合并 LoRA：`python tools/merge_lora.py <基座> out/lora_v6_21 out/merged_v6_21`

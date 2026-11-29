@@ -19,6 +19,64 @@ SYSTEM = ("你是「守夜人」，动物园收容矩阵的夜间巡逻系统。
           "不新增任何量值、动物、地点、状态名；不改写规则。")
 
 
+def _dedupe(text: str) -> str:
+    """去掉重复的行与重复的句子，保留首次出现。"""
+    lines = [x.strip() for x in text.split(chr(10)) if x.strip()]
+    seen_lines, seen_sent, out = set(), set(), []
+    for line in lines:
+        if line in seen_lines:
+            continue
+        seen_lines.add(line)
+        kept = []
+        for sent in line.split("。"):
+            s = sent.strip()
+            if not s or s in seen_sent:
+                continue
+            seen_sent.add(s)
+            kept.append(s)
+        if kept:
+            out.append("。".join(kept) + "。")
+    return (chr(10) + chr(10)).join(out)
+
+
+def _validate_choices(items, st, n=4):
+    from . import rules
+    out, seen = [], set()
+    kinds = {"move", "look", "read", "hide", "wait", "terminal"}
+    for it in (items or []):
+        if not isinstance(it, dict):
+            continue
+        kind = str(it.get("kind", "")).strip()
+        target = str(it.get("target", "")).strip()
+        label = str(it.get("label", "")).strip()[:24]
+        if kind not in kinds or not label:
+            continue
+        if kind in ("move", "look") and target not in list(rules.PARKS) + ["值班室"]:
+            continue
+        if kind == "read" and target not in ("规则", "打卡点", "签名栏", "猩红协议", "附条"):
+            target = "规则"
+        sig = (kind, target) if kind in ("move", "look") else (kind, "")
+        if sig in seen:
+            continue
+        seen.add(sig)
+        if kind in ("move", "look"):
+            desc = (f"{st.parks[target].lock} / {st.parks[target].anomaly}"
+                    if target in st.parks else "值班室")
+            act = {"kind": kind, "target": target}
+        elif kind == "read":
+            desc = "核对规则"; act = {"kind": "read", "page": target or "规则"}
+        elif kind == "hide":
+            desc = "等待状态结束"; act = {"kind": "hide"}
+        elif kind == "terminal":
+            desc = "相邻路段同步封锁"; act = {"kind": "terminal", "cmd": "block_all"}
+        else:
+            desc = "停留三十秒"; act = {"kind": "wait", "seconds": 30}
+        out.append({"label": label, "desc": desc, "act": act})
+        if len(out) >= n:
+            break
+    return out or None
+
+
 @dataclass
 class Result:
     text: str
@@ -40,13 +98,51 @@ class OllamaNarrator:
         except Exception:
             return False
 
+    def act_pack(self, st, beat: str = "arrive", where: str | None = None, n: int = 4):
+        """一次调用返回 JSON：叙事 + 选项 + 手册批注。"""
+        from . import rules, understand
+        NL = chr(10)
+        here = where or st.location
+        parks = "、".join(f"{p}({st.parks[p].lock}/{st.parks[p].anomaly})" for p in rules.PARKS)
+        prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / CP {st.cp:.0f}% / 位置：{here}。" + NL
+                  + f"园区：{parks}。" + NL
+                  + f"动作：{beat}（{here}）。" + NL
+                  + f"只写 {here}，300–500 字，不要写其他园区，不要重复句子。" + NL
+                  + f"给出 {n} 个互不相同的行动（不要重复 kind+target）。" + NL
+                  + "只输出 JSON，不要解释，格式：" + NL
+                  + '{"narration":"记录正文","choices":[{"label":"短标签","kind":"move|look|read|hide|wait|terminal","target":"园区或页面"}],"manual":"给手册留的一句话，可为空"}')
+        body = {"model": self.model, "stream": False,
+                "messages": [{"role": "system", "content": SYSTEM + " 你只输出 JSON。"},
+                             {"role": "user", "content": prompt}],
+                "options": {"temperature": 0.8, "top_p": 0.9, "num_predict": 900,
+                            "repeat_penalty": 1.25, "repeat_last_n": 512}}
+        req = urllib.request.Request(self.host + "/api/chat",
+                                     data=json.dumps(body).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                raw = (json.load(r).get("message") or {}).get("content", "")
+            start, end = raw.find("{"), raw.rfind("}")
+            data = json.loads(raw[start:end + 1])
+        except Exception:
+            data = {}
+
+        narration = str(data.get("narration", "")).strip()
+        narration = _dedupe(narration)
+        clean, vs = guard.sanitize(narration, st) if narration else (None, [])
+        text = clean or narrator.compose(st, beat, here)
+        choices = _validate_choices(data.get("choices"), st, n)
+        manual = str(data.get("manual", "")).strip()[:80]
+        return {"text": text, "source": "ollama" if clean else "template",
+                "violations": [str(v) for v in vs], "choices": choices, "manual": manual}
+
     def choices(self, st, n: int = 4):
         """让模型提议行动，符号层负责校验；不合格返回 None 由调用方回退。"""
         from . import rules
         parks = "、".join(f"{p}({st.parks[p].lock}/{st.parks[p].anomaly})" for p in rules.PARKS)
         prompt = (f"当前：第{st.night}夜 {st.clock()} {st.scene}，CP {st.cp:.0f}%，位置 {st.location}。" + chr(10)
                   + f"园区：{parks}。" + chr(10)
-                  + f"给出 {n} 个玩家此刻可以执行的行动，只输出 JSON 数组，每项："
+                  + f"给出 {n} 个互不相同的可行行动（不要重复 kind+target），只输出 JSON 数组，每项："
                   + '{"label":"短标签","kind":"move|look|read|hide|wait|terminal","target":"园区或页面"}' + "。"
                   + "kind 只能是给定枚举；move/look 的 target 必须是上面六个园区或值班室；不要解释。")
         body = {"model": self.model, "stream": False,
@@ -65,6 +161,7 @@ class OllamaNarrator:
             return None
 
         out = []
+        seen = set()
         kinds = {"move", "look", "read", "hide", "wait", "terminal"}
         for it in items:
             if not isinstance(it, dict):
@@ -92,6 +189,10 @@ class OllamaNarrator:
             else:
                 act = {"kind": "wait", "seconds": 30}
                 desc = "停留三十秒"
+            sig = (act.get("kind"), act.get("target") or act.get("page") or "")
+            if sig in seen:
+                continue
+            seen.add(sig)
             out.append({"label": label, "desc": desc, "act": act})
             if len(out) >= n:
                 break
@@ -101,7 +202,8 @@ class OllamaNarrator:
         NL = chr(10)
         here = where or st.location
         prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / CP {st.cp:.0f}% / 位置：{here}。" + NL
-                  + f"动作：{beat}。" + NL + "写一段 600–1000 字的巡逻记录，覆盖 5 个园区，分 5–7 段。" + NL
+                  + f"动作：{beat}（{here}）。" + NL
+                  + f"只写 {here}，300–500 字，不要写其他园区。" + NL
                   + "只使用简体中文，不得出现繁体字；只允许使用上面给出的数字；"
                   + "不得新增任何量值、动物、地点或状态名。")
         body = {

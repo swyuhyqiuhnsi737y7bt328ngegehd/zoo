@@ -211,7 +211,10 @@ class Window(QMainWindow):
             self.choice_box.addWidget(btn)
 
     def show_page(self, name: str):
-        body = self.session.manual().get(name, "")
+        if name == "现场批注":
+            body = (chr(10) + chr(10)).join(self.session.notes) or "（还没有）"
+        else:
+            body = self.session.manual().get(name, "")
         self.man_text.setPlainText(body)
 
     # ---------- 动作 ----------
@@ -259,6 +262,11 @@ class Window(QMainWindow):
         self.refresh()
         self.render_choices(res["choices"])
         self.log_text.append(f"[{self.session.st.clock()}] {res['source']}")
+        if res.get("manual"):
+            if self.man_list.findText("现场批注") < 0:
+                self.man_list.addItem("现场批注")
+            self.man_list.setCurrentRow(self.man_list.count() - 1)
+            self.show_page("现场批注")
         if res.get("ending"):
             self.append_narration("判定", f"{res['ending']}")
 

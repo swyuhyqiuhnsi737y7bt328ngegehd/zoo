@@ -24,12 +24,12 @@ def resolve_adapter():
     env = os.environ.get("ZOO_ADAPTER")
     if env and os.path.isdir(env):
         return env
-    repo = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "lora_v6_21")
+    repo = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "lora_v6_22")
     if os.path.isdir(repo):
         return repo
     if getattr(sys, "frozen", False):
         base = os.path.dirname(sys.executable)
-        for rel in ("models/lora_v6_21", "out/lora_v6_21", "lora_v6_21"):
+        for rel in ("models/lora_v6_21", "out/lora_v6_21", "lora_v6_22"):
             p = os.path.join(base, rel)
             if os.path.isdir(p):
                 return p

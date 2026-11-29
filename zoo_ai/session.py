@@ -24,6 +24,7 @@ class GameSession:
         self.host = Host(self.st)
         self.host.start_night(1)
         self.log: List[str] = []
+        self.notes: List[str] = []
 
     # ---------- 语言层 ----------
     def load_model(self):
@@ -103,18 +104,34 @@ class GameSession:
             beat = "hide"
         else:
             beat = "arrive"
-        text, source = self.narrate(beat, self.st.location)
-        model_choices = None
-        if self.use_model and self._lang is not None and hasattr(self._lang, "choices"):
+        pack = None
+        if self.use_model and self._lang is not None and hasattr(self._lang, "act_pack"):
             try:
-                model_choices = self._lang.choices(self.st)
+                pack = self._lang.act_pack(self.st, beat, self.st.location)
             except Exception:
-                model_choices = None
+                pack = None
+        if pack:
+            text, source = pack["text"], pack["source"]
+            model_choices = pack.get("choices")
+            manual = pack.get("manual", "")
+            if manual:
+                self.notes.append(manual)
+        else:
+            text, source = self.narrate(beat, self.st.location)
+            model_choices = None
+            manual = ""
+            if self.use_model and self._lang is not None and hasattr(self._lang, "choices"):
+                try:
+                    model_choices = self._lang.choices(self.st)
+                except Exception:
+                    model_choices = None
         self.log.append(f"[{self.st.clock()}] {action.get('kind')} {action.get('target','')} · {source}")
         return {
             "text": text,
             "source": source,
             "choices": model_choices or self.choices(),
+            "manual": manual,
+            "notes": self.notes,
             "status": self.st.snapshot(),
             "audit": turn.audit,
             "ending": turn.ending,
