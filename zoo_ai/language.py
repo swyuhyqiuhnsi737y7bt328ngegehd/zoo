@@ -19,7 +19,7 @@ from .state import GameState
 
 BASE_MODEL = ("C:/Users/GZC/.cache/huggingface/hub/models--unsloth--Qwen2.5-1.5B-Instruct/"
               "snapshots/b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5")
-ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "lora_v6_2")
+ADAPTER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "out", "lora_v6_21")
 
 SYSTEM = ("你是「守夜人」，动物园收容矩阵的夜间巡逻系统。"
           "文风：临床、克制、允许出现上一任巡逻员的手写人声。"

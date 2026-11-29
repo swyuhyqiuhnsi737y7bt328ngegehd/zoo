@@ -166,7 +166,12 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 问：CP 60% 是什么阶段   规则问答
 ```
 
-## 一键启动游戏
+## 一键启动游戏（PySide6 本地界面）
+
+双击 `start_gui.bat`：原生窗口，语言层优先（4B，首次加载约 30 秒）。
+双击 `start_gui_fast.bat`：模板叙事，秒开。
+
+## 网页版（可选）
 
 Windows 双击 `start_zoo.bat`：停旧进程 → 起终端 → 初始化第一夜 → 起主持人桥 → 打开浏览器。
 
