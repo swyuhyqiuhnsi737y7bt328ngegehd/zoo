@@ -43,6 +43,40 @@ def _dedupe(text: str) -> str:
     return (chr(10) + chr(10)).join(out)
 
 
+BRIDGES = ("下一站", "路线继续", "十二分钟后", "又过了十分钟", "十分钟后")
+PARK_WORDS = {
+    "狮虎山": ("虎", "狮", "猫科"),
+    "灵长馆": ("黑猩猩", "猩猩"),
+    "爬行馆": ("管道", "蟒", "鳞片", "热成像"),
+    "海洋馆": ("水母", "海豚", "蓝光"),
+    "百鸟园": ("鸟", "乌鸦"),
+    "大象园区": ("大象", "镜子", "锁链", "贴纸"),
+}
+
+
+def _scope_filter(text: str, where: str) -> str:
+    """硬性去掉提到其他园区/换站的段落——模型不听话时由这一层兜底。"""
+    from . import rules
+    others = [p for p in rules.PARKS if p != where]
+    keep = []
+    for para in text.split(chr(10) + chr(10)):
+        p = para.strip()
+        if not p:
+            continue
+        if any(o in p for o in others):
+            continue
+        foreign = []
+        for name, words in PARK_WORDS.items():
+            if name != where:
+                foreign.extend(words)
+        if any(w in p for w in foreign):
+            continue
+        if any(p.startswith(b) or p == b + "。" for b in BRIDGES):
+            continue
+        keep.append(p)
+    return (chr(10) + chr(10)).join(keep)
+
+
 def _validate_choices(items, st, n=4):
     from . import rules
     out, seen = [], set()
@@ -110,7 +144,10 @@ class OllamaNarrator:
     def act_pack(self, st, beat: str = "arrive", where: str | None = None, n: int = 4):
         """叙事用散文提示词（长、稳），选项与 effects 用一次短 JSON 调用。"""
         res = self.narrate(st, beat, where)
-        text = _dedupe(res.text)
+        text = _dedupe(_scope_filter(res.text, where or st.location))
+        if len(text) < 150:
+            from . import narrator as _n
+            text = _n.compose_scoped(st, where or st.location)
         extra = self._extras(st, text, n)
         return {"text": text, "source": res.source, "violations": res.violations,
                 "choices": extra.get("choices"), "manual": extra.get("manual", ""),
@@ -178,9 +215,9 @@ class OllamaNarrator:
             kind = str(it.get("kind", "")).strip()
             target = str(it.get("target", "")).strip()
             label = str(it.get("label", "")).strip()
-        for sep in ("。", "；", "，"):
-            label = label.split(sep)[0]
-        label = label[:14]
+            for sep in ("。", "；", "，"):
+                label = label.split(sep)[0]
+            label = label[:14]
             if kind not in kinds or not label:
                 continue
             if kind in ("move", "look"):
@@ -221,7 +258,7 @@ class OllamaNarrator:
                       "read": f"在{here}翻手册，顺带记录现场",
                       "hide": f"在{here}反锁停留，记录门内的情况",
                   }.get(beat, f"在{here}行动") + "。" + NL
-                  + f"只写 {here}，300–500 字，不要写其他园区，不要重复「到达」以外的开场。" + NL
+                  + f"只写 {here}，300–500 字。严禁提到其他任何园区，严禁写「下一站」「路线继续」「十二分钟后」。" + NL
                   + "只使用简体中文，不得出现繁体字；只允许使用上面给出的数字；"
                   + "不得新增任何量值、动物、地点或状态名。")
         body = {
