@@ -89,6 +89,51 @@ class GameSession:
                         "act": {"kind": "read", "page": "规则"}})
         return out[:4]
 
+    def apply_effects(self, effects: dict):
+        """模型提出的世界变化，由符号层校验后执行；非法项记录并丢弃。"""
+        st = self.st
+        ok, bad = [], []
+        cp = effects.get("cp", 0)
+        try:
+            cp = max(-8.0, min(8.0, float(cp)))
+        except Exception:
+            cp = 0.0
+        if cp:
+            st.add_cp(cp, "模型叙事")
+            ok.append(f"CP {cp:+.1f}")
+
+        park = str(effects.get("anomaly") or "")
+        if park:
+            if park in rules.PARKS and park != "大象园区":
+                st.parks[park].anomaly = "异常园区"
+                st.parks[park].lock = "封锁园区"
+                ok.append(f"{park}→异常")
+            else:
+                bad.append(f"anomaly:{park}")
+
+        lock = str(effects.get("lock") or "")
+        if lock:
+            if lock in rules.PARKS:
+                st.parks[lock].lock = "封锁园区"
+                ok.append(f"{lock}→封锁")
+            else:
+                bad.append(f"lock:{lock}")
+
+        scene = str(effects.get("scene") or "")
+        if scene:
+            ab = st.abnormal_count()
+            allowed = (scene == "黑夜状态" or
+                       (scene in ("猩红状态", "扭曲状态") and ab >= 3))
+            if scene in rules.SCENES and allowed:
+                st.scene = scene
+                ok.append(f"场景→{scene}")
+            else:
+                bad.append(f"scene:{scene}")
+
+        events = st.check_linkage()
+        ok.extend(events)
+        return ok, bad
+
     # ---------- 动作 ----------
     def act(self, action: Dict) -> Dict:
         before = self.st.location
@@ -125,13 +170,18 @@ class GameSession:
                     model_choices = self._lang.choices(self.st)
                 except Exception:
                     model_choices = None
-        self.log.append(f"[{self.st.clock()}] {action.get('kind')} {action.get('target','')} · {source}")
+        eff_ok, eff_bad = self.apply_effects((pack or {}).get("effects") or {})
+        self.log.append(f"[{self.st.clock()}] {action.get('kind')} {action.get('target','')} · {source}"
+                        + (f" · 生效:{','.join(eff_ok)}" if eff_ok else "")
+                        + (f" · 拒绝:{','.join(eff_bad)}" if eff_bad else ""))
         return {
             "text": text,
             "source": source,
             "choices": model_choices or self.choices(),
             "manual": manual,
             "notes": self.notes,
+            "effects_ok": eff_ok,
+            "effects_bad": eff_bad,
             "status": self.st.snapshot(),
             "audit": turn.audit,
             "ending": turn.ending,

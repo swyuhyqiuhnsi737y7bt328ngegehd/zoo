@@ -174,7 +174,9 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 
 ## v6.22 与 JSON 协议
 
-语言层一次调用返回 JSON：`{"narration": "...", "choices": [...], "manual": "..."}`。
+语言层先写叙事（散文提示词，保证长度），再用一次短 JSON 调用返回
+`{"choices": [...], "manual": "...", "effects": {"cp": 2, "anomaly": "灵长馆"}}`。
+符号层校验 effects（园区名、场景联动、CP 范围）后执行，非法项记录并丢弃。
 符号层负责校验 action 枚举与园区名，非法项直接丢弃；叙事过事实闸门，
 长句的复制式重复由 `_dedupe()` 删除；**短句重复（≤11 字）保留**，作为节奏。
 风格锚点见 `docs/style_anchor.md`。选项由模型生成，不再固定为「前往 X」。
