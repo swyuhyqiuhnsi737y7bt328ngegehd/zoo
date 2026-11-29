@@ -176,7 +176,8 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 
 语言层一次调用返回 JSON：`{"narration": "...", "choices": [...], "manual": "..."}`。
 符号层负责校验 action 枚举与园区名，非法项直接丢弃；叙事过事实闸门，
-重复句由 `_dedupe()` 删除。选项由模型生成，不再固定为「前往 X」。
+长句的复制式重复由 `_dedupe()` 删除；**短句重复（≤11 字）保留**，作为节奏。
+风格锚点见 `docs/style_anchor.md`。选项由模型生成，不再固定为「前往 X」。
 
 ## GGUF / llama.cpp 后端（推荐）
 

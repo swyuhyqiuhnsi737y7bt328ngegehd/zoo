@@ -30,9 +30,13 @@ def _dedupe(text: str) -> str:
         kept = []
         for sent in line.split("。"):
             s = sent.strip()
-            if not s or s in seen_sent:
+            if not s:
                 continue
-            seen_sent.add(s)
+            # 短句重复是节奏（“你没有停。”），只清理长句的复制式重复
+            if len(s) >= 12 and s in seen_sent:
+                continue
+            if len(s) >= 12:
+                seen_sent.add(s)
             kept.append(s)
         if kept:
             out.append("。".join(kept) + "。")
