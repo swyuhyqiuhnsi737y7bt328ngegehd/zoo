@@ -6,6 +6,7 @@ from __future__ import annotations
 import random
 from typing import List
 
+from . import rules
 from .state import GameState
 
 OPENERS = {
@@ -195,6 +196,32 @@ def compose_long(st: GameState, seed: int | None = None) -> str:
         paras.append("（手册空白处有新出现的字：*%s*）" % _pick(rng, HANDS))
     paras.append(_pick(rng, CLOSERS.get(st.stage(), CLOSERS["清醒"])))
     return (chr(10) + chr(10)).join(paras)
+
+
+def compose_route(st: GameState, seed: int | None = None) -> str:
+    """路线长记录：600–1000 字，覆盖 3–4 个园区，事实仍只来自状态。"""
+    rng = random.Random(seed if seed is not None else hash((st.night, st.t, "route")))
+    parks = [st.location] + rng.sample([p for p in rules.PARKS if p != st.location], 4)
+    paras = [_pick(rng, OPENERS[st.scene]).format(clock=st.clock(), n=rng.randint(2, 9))]
+    bridges = ["十二分钟后。", "又过了十分钟。", "下一站。", "路线继续。", "你没有停。"]
+    for i, p in enumerate(parks):
+        if i:
+            paras.append(_pick(rng, bridges))
+        imgs = rng.sample(PARK_IMAGERY[p], 4)
+        park = st.parks[p]
+        paras.append(f"{p}，{park.lock}，{park.anomaly}。")
+        paras.append(imgs[0].format(n=rng.randint(3, 17)))
+        paras.append(imgs[1].format(n=rng.randint(3, 17)))
+        paras.append(imgs[2].format(n=rng.randint(3, 17)))
+        paras.append(imgs[3].format(n=rng.randint(3, 17)))
+        if rng.random() < 0.6:
+            paras.append(_pick(rng, ACTIONS[rng.choice(["read", "intercom", "radio"])]).format(
+                where=p, img="", n=0).strip())
+    if rng.random() < 0.8:
+        paras.append("（手册空白处有新出现的字：*%s*）" % _pick(rng, HANDS))
+    paras.append(_pick(rng, CLOSERS.get(st.stage(), CLOSERS["清醒"])))
+    text = (chr(10) + chr(10)).join(p for p in paras if p)
+    return text
 
 
 def manual_entry(title: str, body: str, polluted: bool = False) -> str:

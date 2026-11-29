@@ -32,7 +32,7 @@ FORBIDDEN_PATTERNS = [
     (r"第五?[一二三四五六七八九十]?种状态", "自造状态名"),
 ]
 
-STATE_NAMES = {"正常状态", "黑夜状态", "猩红状态", "扭曲状态"}
+STATE_NAMES = {"正常状态", "黑夜状态", "猩红状态", "扭曲状态", "空置状态", "异常状态", "封锁状态"}
 UNIT = r"(m/s|厘米|米|℃|Hz|秒|分钟|小时|次|个|只|枚|层|台|%|分|月|日|点|号)"
 
 # 允许出现的数字短语（数字 + 单位），从知识库文本里自动抽取
@@ -118,8 +118,9 @@ def check(text: str, st: GameState) -> List[Violation]:
             if re.search(pat, sent):
                 out.append(Violation("违规表述", why, sent))
         for name in re.findall(r"[\u4e00-\u9fa5]{2,4}状态", sent):
-            if name not in STATE_NAMES:
-                out.append(Violation("自造状态", name, sent))
+            if name in STATE_NAMES or any(name.endswith(x) for x in STATE_NAMES):
+                continue
+            out.append(Violation("自造状态", name, sent))
     return out
 
 

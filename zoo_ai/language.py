@@ -66,7 +66,7 @@ class Language:
         self._model.eval()
         return self
 
-    def generate(self, prompt: str, max_new_tokens: int = 700, temperature: float = 0.7) -> str:
+    def generate(self, prompt: str, max_new_tokens: int = 1200, temperature: float = 0.7) -> str:
         if self._model is None:
             self.load()
         import torch
@@ -78,7 +78,8 @@ class Language:
         with torch.no_grad():
             out = self._model.generate(**ids, max_new_tokens=max_new_tokens,
                                        do_sample=temperature > 0, temperature=temperature,
-                                       top_p=0.9, repetition_penalty=1.08,
+                                       top_p=0.9, repetition_penalty=1.15,
+                                       no_repeat_ngram_size=4,
                                        pad_token_id=self._tok.eos_token_id)
         return self._tok.decode(out[0][ids["input_ids"].shape[1]:], skip_special_tokens=True).strip()
 
@@ -89,10 +90,10 @@ class Language:
         rng = random.Random(f"{st.night}-{st.clock()}-{here}")
         nouns = list(world.PARK_ENTITIES.get(here, world.OBJECTS)) + rng.sample(world.OBJECTS, 5)
         prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / CP {st.cp:.0f}% / 位置：{here}。"
-                  + NL + f"动作：{beat}。" + NL + "写一段 300–500 字的巡逻记录，分 3–4 段。" + NL
+                  + NL + f"动作：{beat}。" + NL + "写一段 600–1000 字的巡逻记录，覆盖 5 个园区，分 5–7 段。" + NL
                   + "可用名词：" + "、".join(nouns) + "。" + NL
                   + "只允许使用上面给出的数字与可用名词；不得新增任何量值、动物、地点或状态名。")
-        raw = self.generate(prompt, max_new_tokens=700)
+        raw = self.generate(prompt, max_new_tokens=1200)
         clean, vs = guard.sanitize(raw, st)
         if clean:
             return Result(clean, "model", [str(v) for v in vs], raw)
