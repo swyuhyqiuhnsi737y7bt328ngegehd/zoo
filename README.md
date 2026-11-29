@@ -171,6 +171,16 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 双击 `start_gui.bat`：原生窗口，语言层优先（4B，首次加载约 30 秒）。
 双击 `start_gui_fast.bat`：模板叙事，秒开。
 
+## 打包单文件 exe
+
+```bat
+build_exe.bat
+```
+
+产物：`dist\NightWatch.exe`（约 22 MB，无控制台，PySide6 与 zoo_ai 全部内嵌）。
+**不含** torch / transformers / 4B 权重，因此 exe 是模板叙事版；
+要用语言层，请从源码运行 `start_gui.bat`。
+
 ## 网页版（可选）
 
 Windows 双击 `start_zoo.bat`：停旧进程 → 起终端 → 初始化第一夜 → 起主持人桥 → 打开浏览器。
