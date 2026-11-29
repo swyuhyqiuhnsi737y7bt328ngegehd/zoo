@@ -90,9 +90,10 @@ class Window(QMainWindow):
         outer.setSpacing(12)
 
         # 左：状态
+        scr_w = QApplication.primaryScreen().size().width()
         left = QFrame()
         left.setObjectName("panel")
-        left.setFixedWidth(286)
+        left.setFixedWidth(max(300, min(520, int(scr_w * 0.19))))
         lv = QVBoxLayout(left)
         lv.setContentsMargins(14, 14, 14, 14)
         self.title = QLabel("夜间巡逻系统 v4.7")
@@ -158,7 +159,7 @@ class Window(QMainWindow):
 
         # 右：手册/日志
         right = QTabWidget()
-        right.setFixedWidth(330)
+        right.setFixedWidth(max(330, min(560, int(scr_w * 0.21))))
         man = QWidget()
         mv = QVBoxLayout(man)
         mv.setContentsMargins(8, 8, 8, 8)
@@ -261,6 +262,14 @@ class Window(QMainWindow):
         if res.get("ending"):
             self.append_narration("判定", f"{res['ending']}")
 
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key_F11:
+            self.showNormal() if self.isFullScreen() else self.showFullScreen()
+        elif event.key() == Qt.Key_Escape and self.isFullScreen():
+            self.showNormal()
+        else:
+            super().keyPressEvent(event)
+
     def set_busy(self, busy: bool, msg: str):
         self.status.showMessage(msg)
         self.send_btn.setEnabled(not busy)
@@ -270,11 +279,16 @@ class Window(QMainWindow):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", action="store_true", help="不加载模型，用模板叙事")
+    ap.add_argument("--windowed", action="store_true", help="窗口模式（默认全屏）")
     args = ap.parse_args()
     app = QApplication(sys.argv)
-    app.setFont(QFont("Sarasa Mono SC, Consolas, Microsoft YaHei", 10))
+    scr_w = app.primaryScreen().size().width()
+    app.setFont(QFont("Sarasa Mono SC, Consolas, Microsoft YaHei", 12 if scr_w >= 2000 else 10))
     win = Window(GameSession(use_model=not args.template))
-    win.show()
+    if args.windowed:
+        win.show()
+    else:
+        win.showFullScreen()
     sys.exit(app.exec())
 
 

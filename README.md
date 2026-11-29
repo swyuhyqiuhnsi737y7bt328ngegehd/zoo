@@ -168,7 +168,8 @@ LoRA v2 已上传 HuggingFace（公开）：<https://huggingface.co/GZC-unoffica
 
 ## 一键启动游戏（PySide6 本地界面）
 
-双击 `start_gui.bat`：原生窗口，语言层优先（4B，首次加载约 30 秒）。
+双击 `start_gui.bat`：全屏原生窗口，语言层优先（Ollama GGUF，约 8 秒/条）。
+按 `F11` 切换全屏，`Esc` 退出全屏；加 `--windowed` 可窗口启动。
 双击 `start_gui_fast.bat`：模板叙事，秒开。
 
 ## GGUF / llama.cpp 后端（推荐）
