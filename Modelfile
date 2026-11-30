@@ -1,4 +1,4 @@
-FROM D:/zoo_ai/out/nightwatch-v622-q4km.gguf
+FROM D:/zoo_ai/out/nightwatch-v623-q4km.gguf
 PARAMETER temperature 0.7
 PARAMETER top_p 0.9
 PARAMETER num_ctx 4096
