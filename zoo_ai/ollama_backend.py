@@ -183,6 +183,33 @@ class OllamaNarrator:
                 "manual": str(data.get("manual", "")).strip()[:80],
                 "effects": data.get("effects") if isinstance(data.get("effects"), dict) else {}}
 
+    def free_narrate(self, st, text: str) -> str:
+        """自由输入的短回应：只写一到两句，不提系统参数。"""
+        NL = chr(10)
+        prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / 位置：{st.location}。" + NL
+                  + f"玩家输入：{text[:60]}。" + NL
+                  + "以巡逻系统的记录体写 20–60 字、一到两句话的回应；不要提到 CP、夜次、系统状态、巡逻路径；"
+                  + "不要跳出设定，不要重复。")
+        body = {"model": self.model, "stream": False,
+                "messages": [{"role": "system", "content": SYSTEM.replace("只输出 JSON。", "")},
+                             {"role": "user", "content": prompt}],
+                "options": {"temperature": 0.7, "top_p": 0.9, "num_predict": 160,
+                            "repeat_penalty": 1.3, "repeat_last_n": 256}}
+        req = urllib.request.Request(self.host + "/api/chat",
+                                     data=json.dumps(body).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                raw = (json.load(r).get("message") or {}).get("content", "")
+        except Exception:
+            raw = ""
+        clean, _ = guard.sanitize(raw, st)
+        out = _dedupe(clean or "")
+        bad = ("CP", "记录在", "巡逻路径", "第1夜", "第2夜", "第3夜", "第4夜", "第5夜", "第6夜", "第7夜")
+        if not out or len(out) > 260 or any(m in out for m in bad):
+            return narrator.compose(st, "look", st.location)
+        return out
+
     def label_choices(self, st, narration: str, cands):
         """只让模型改写标签，不改变动作本身。"""
         NL = chr(10)

@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from zoo_ai import guard, judge, rules, world
+from zoo_ai import endings, guard, judge, rules, world
 from zoo_ai.host import Host
 from zoo_ai.state import GameState
 from zoo_ai.player import AutoPlayer
@@ -145,6 +145,39 @@ class TestBehavior(unittest.TestCase):
         rows = [cog.step() for _ in range(5)]
         self.assertTrue(all(r.source in ("q", "rule", "veto") for r in rows))
         self.assertTrue(all(r.language == "template" for r in rows))
+
+
+class TestEndings(unittest.TestCase):
+    def test_d15_at_100(self):
+        st = GameState()
+        st.cp = 100
+        self.assertEqual(endings.resolve(st), "D15")
+
+    def test_d9_b2_fall(self):
+        st = GameState()
+        st.flags["_b2_fall"] = True
+        self.assertEqual(endings.resolve(st), "D9")
+
+    def test_d13_twisted_b2(self):
+        st = GameState()
+        st.scene = "扭曲状态"
+        st.flags["_b2_entered"] = True
+        self.assertEqual(endings.resolve(st), "D13")
+
+    def test_e3_destroy_without_signature(self):
+        st = GameState()
+        st.flags["_destroyed"] = True
+        self.assertEqual(endings.resolve(st), "E3")
+
+    def test_e1_destroy_with_echoes(self):
+        st = GameState()
+        st.flags.update({"_destroyed": True, "_signature_seen": True, "_saw_all_echoes": True})
+        self.assertEqual(endings.resolve(st), "E1")
+
+    def test_s3_night7(self):
+        st = GameState()
+        st.night = 7
+        self.assertEqual(endings.resolve(st), "S3")
 
 
 class TestAutoPlayer(unittest.TestCase):

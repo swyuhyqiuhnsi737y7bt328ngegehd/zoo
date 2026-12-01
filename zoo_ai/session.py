@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
-from . import guard, narrator, rules
+from . import endings, guard, narrator, rules
 from .host import Host, MANUAL
 from .state import GameState
 
@@ -175,9 +175,10 @@ class GameSession:
             beat = "free"
         else:
             beat = "arrive"
-        if kind == "free" and self.use_model and self._lang is not None and hasattr(self._lang, "free_narrate"):
+        lang = self.load_model()
+        if kind == "free" and lang is not None and hasattr(lang, "free_narrate"):
             try:
-                text = self._lang.free_narrate(self.st, str(action.get("text", "")))
+                text = lang.free_narrate(self.st, str(action.get("text", "")))
                 self.log.append(f"[{self.st.clock()}] free · {action.get('text','')[:20]}")
                 cands = self.candidates()
                 eff_ok, eff_bad = self.apply_effects({})
@@ -188,9 +189,9 @@ class GameSession:
             except Exception:
                 pass
         pack = None
-        if self.use_model and self._lang is not None and hasattr(self._lang, "act_pack"):
+        if lang is not None and hasattr(lang, "act_pack"):
             try:
-                pack = self._lang.act_pack(self.st, beat, self.st.location,
+                pack = lang.act_pack(self.st, beat, self.st.location,
                                            free_text=str(action.get("text", "")))
             except Exception:
                 pack = None
@@ -204,12 +205,13 @@ class GameSession:
             text, source = self.narrate(beat, self.st.location)
             model_choices = None
             manual = ""
-            if self.use_model and self._lang is not None and hasattr(self._lang, "choices"):
+            if lang is not None and hasattr(lang, "choices"):
                 try:
                     model_choices = self._lang.choices(self.st)
                 except Exception:
                     model_choices = None
         eff_ok, eff_bad = self.apply_effects((pack or {}).get("effects") or {})
+        self._advance_night()
         self.log.append(f"[{self.st.clock()}] {action.get('kind')} {action.get('target','')} · {source}"
                         + (f" · 生效:{','.join(eff_ok)}" if eff_ok else "")
                         + (f" · 拒绝:{','.join(eff_bad)}" if eff_bad else ""))
@@ -237,6 +239,16 @@ class GameSession:
             except Exception:
                 pass
         return cands
+
+    def _advance_night(self):
+        st = self.st
+        if st.ending or st.t < 450:
+            return
+        st.dawn()
+        if st.night >= 7:
+            st.ending = endings.resolve(st) or "S3"
+        else:
+            self.host.start_night(st.night + 1)
 
     def manual(self) -> Dict[str, str]:
         return MANUAL
