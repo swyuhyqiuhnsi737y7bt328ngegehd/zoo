@@ -171,12 +171,27 @@ class GameSession:
             beat = "hide"
         elif kind == "listen":
             beat = "radio"
+        elif kind == "free":
+            beat = "free"
         else:
             beat = "arrive"
+        if kind == "free" and self.use_model and self._lang is not None and hasattr(self._lang, "free_narrate"):
+            try:
+                text = self._lang.free_narrate(self.st, str(action.get("text", "")))
+                self.log.append(f"[{self.st.clock()}] free · {action.get('text','')[:20]}")
+                cands = self.candidates()
+                eff_ok, eff_bad = self.apply_effects({})
+                return {"text": text, "source": "ollama", "choices": cands,
+                        "status": self.st.snapshot(), "audit": [], "ending": None,
+                        "manual": "", "notes": self.notes,
+                        "effects_ok": eff_ok, "effects_bad": eff_bad}
+            except Exception:
+                pass
         pack = None
         if self.use_model and self._lang is not None and hasattr(self._lang, "act_pack"):
             try:
-                pack = self._lang.act_pack(self.st, beat, self.st.location)
+                pack = self._lang.act_pack(self.st, beat, self.st.location,
+                                           free_text=str(action.get("text", "")))
             except Exception:
                 pack = None
         if pack:

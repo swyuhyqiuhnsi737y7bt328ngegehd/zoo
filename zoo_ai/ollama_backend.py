@@ -143,7 +143,8 @@ class OllamaNarrator:
         except Exception:
             return False
 
-    def act_pack(self, st, beat: str = "arrive", where: str | None = None, n: int = 4):
+    def act_pack(self, st, beat: str = "arrive", where: str | None = None, n: int = 4,
+                 free_text: str = ""):
         """v7：一次 JSON 调用完成叙事 + 选项 + 批注 + effects，不做符号层改写。"""
         from . import rules
         NL = chr(10)
@@ -151,7 +152,8 @@ class OllamaNarrator:
         parks = "、".join(f"{p}({st.parks[p].lock}/{st.parks[p].anomaly})" for p in rules.PARKS)
         prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / CP {st.cp:.0f}% / 位置：{here}。" + NL
                   + f"园区：{parks}。" + NL
-                  + f"动作：到达{here}，把到达和第一眼观察写在同一段记录里。" + NL
+                  + (f"玩家输入：「{free_text[:60]}」。以巡逻系统的记录体回应，不要跳出设定。"
+                     if free_text else f"动作：到达{here}，把到达和第一眼观察写在同一段记录里。") + NL
                   + f"只写 {here}，300–500 字；严禁提到其他园区。" + NL
                   + "输出 JSON：narration（正文）、choices（4 个行动，每项 label/kind/target）、"
                   + "manual（手册批注，可为空）、effects（cp/anomaly/lock/scene，可为空）。")

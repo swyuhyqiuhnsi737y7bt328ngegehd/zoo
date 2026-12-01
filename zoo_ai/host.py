@@ -92,6 +92,9 @@ class Host:
             turn = self._terminal(action.get("cmd", ""))
         elif kind == "sign":
             turn = self._sign(action.get("text", ""))
+        elif kind == "free":
+            self.st.tick(1)
+            turn = Turn("", self.options())
         elif kind == "listen":
             self.st.tick(1)
             turn = Turn("你停下来听。声音没有来源。", self.options())

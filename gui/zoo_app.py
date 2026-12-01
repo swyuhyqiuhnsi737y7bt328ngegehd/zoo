@@ -248,7 +248,7 @@ class Window(QMainWindow):
             "sign": {"kind": "sign", "text": it.arg},
         }
         if it.kind not in mapping or (it.kind == "move" and not it.target):
-            self.append_narration("输入未识别", "可用：去狮虎山 / 看水母 / 翻手册 / 等 30 秒 / 反锁值班室 / 我什么都不知道")
+            self.run_action({"kind": "free", "text": text})
             return
         self.run_action(mapping[it.kind])
 
