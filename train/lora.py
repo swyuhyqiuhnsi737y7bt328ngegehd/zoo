@@ -48,6 +48,8 @@ def main():
     ap.add_argument("--accum", type=int, default=8)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--max-len", type=int, default=768)
+    ap.add_argument("--lora-r", type=int, default=16)
+    ap.add_argument("--lora-alpha", type=int, default=32)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--no-eval", action="store_true", help="跳过验证集，避免长序列 OOM")
     ap.add_argument("--resume-adapter", default=None,
@@ -98,7 +100,7 @@ def main():
         print("resumed adapter:", resume)
 
     peft_cfg = None if resume else LoraConfig(
-        r=16, lora_alpha=32, lora_dropout=0.05, bias="none",
+        r=args.lora_r, lora_alpha=args.lora_alpha, lora_dropout=0.05, bias="none",
         task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
                         "gate_proj", "up_proj", "down_proj"],
