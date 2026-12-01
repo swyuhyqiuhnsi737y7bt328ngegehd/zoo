@@ -144,43 +144,40 @@ class OllamaNarrator:
             return False
 
     def act_pack(self, st, beat: str = "arrive", where: str | None = None, n: int = 4):
-        """叙事用散文提示词（长、稳），选项与 effects 用一次短 JSON 调用。"""
-        res = self.narrate(st, beat, where)
-        text = _dedupe(_scope_filter(res.text, where or st.location))
-        if len(text) < 150:
-            from . import narrator as _n
-            text = _n.compose_scoped(st, where or st.location)
-        extra = self._extras(st, text, n)
-        return {"text": text, "source": res.source, "violations": res.violations,
-                "choices": extra.get("choices"), "manual": extra.get("manual", ""),
-                "effects": extra.get("effects", {})}
-
-    def _extras(self, st, narration: str, n: int = 4):
+        """v7：一次 JSON 调用完成叙事 + 选项 + 批注 + effects，不做符号层改写。"""
         from . import rules
         NL = chr(10)
+        here = where or st.location
         parks = "、".join(f"{p}({st.parks[p].lock}/{st.parks[p].anomaly})" for p in rules.PARKS)
-        prompt = (f"状态：第{st.night}夜 {st.clock()} {st.scene}，CP {st.cp:.0f}%，位置 {st.location}。" + NL
+        prompt = (f"状态：第{st.night}夜 / {st.clock()} / {st.scene} / CP {st.cp:.0f}% / 位置：{here}。" + NL
                   + f"园区：{parks}。" + NL
-                  + f"刚生成的记录：{narration[:160]}" + NL
-                  + f"给出 {n} 个互不相同的行动，至少一个不是 move；kind 只能是 move/look/read/hide/wait/terminal/listen；"
-                  + "read 的 target 从「规则/打卡点/签名栏/猩红协议/附条」里选；move/look 的 target 必须是六个园区或值班室。" + NL
-                  + "同时给出这段叙事造成的世界变化 effects：可含 cp（数字）、anomaly（园区名）、"
-                  + "lock（园区名）、scene（场景名），没有就留空。" + NL
-                  + "输出 JSON 对象，字段：choices（数组，每项 label/kind/target）、manual（字符串，可为空）、effects（对象）。")
+                  + f"动作：到达{here}，把到达和第一眼观察写在同一段记录里。" + NL
+                  + f"只写 {here}，300–500 字；严禁提到其他园区。" + NL
+                  + "输出 JSON：narration（正文）、choices（4 个行动，每项 label/kind/target）、"
+                  + "manual（手册批注，可为空）、effects（cp/anomaly/lock/scene，可为空）。")
         body = {"model": self.model, "stream": False, "format": "json",
-                "messages": [{"role": "system", "content": "你是选项生成器，只输出 JSON。"},
+                "messages": [{"role": "system", "content": SYSTEM},
                              {"role": "user", "content": prompt}],
-                "options": {"temperature": 0.5, "top_p": 0.9, "num_predict": 300}}
+                "options": {"temperature": 0.8, "top_p": 0.9, "num_predict": 900,
+                            "repeat_penalty": 1.2, "repeat_last_n": 512}}
         req = urllib.request.Request(self.host + "/api/chat",
                                      data=json.dumps(body).encode("utf-8"),
                                      headers={"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=180) as r:
                 raw = (json.load(r).get("message") or {}).get("content", "")
             data = json.loads(raw)
         except Exception:
-            return {}
-        return {"choices": _validate_choices(data.get("choices"), st, n),
+            res = self.narrate(st, beat, where)
+            return {"text": res.text, "source": res.source, "violations": res.violations,
+                    "choices": None, "manual": "", "effects": {}}
+
+        narration = str(data.get("narration", "")).strip()
+        clean, vs = guard.sanitize(narration, st) if narration else (None, [])
+        return {"text": clean or narrator.compose(st, beat, here),
+                "source": "ollama" if clean else "template",
+                "violations": [str(v) for v in vs],
+                "choices": _validate_choices(data.get("choices"), st, n),
                 "manual": str(data.get("manual", "")).strip()[:80],
                 "effects": data.get("effects") if isinstance(data.get("effects"), dict) else {}}
 
