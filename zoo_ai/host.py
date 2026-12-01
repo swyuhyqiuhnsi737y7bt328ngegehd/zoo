@@ -92,6 +92,9 @@ class Host:
             turn = self._terminal(action.get("cmd", ""))
         elif kind == "sign":
             turn = self._sign(action.get("text", ""))
+        elif kind == "listen":
+            self.st.tick(1)
+            turn = Turn("你停下来听。声音没有来源。", self.options())
         else:
             msg = arbiter.arbiter(
                 arbiter.rule_module(st) + arbiter.warning_module(st), st).text

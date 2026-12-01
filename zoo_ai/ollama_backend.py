@@ -112,6 +112,8 @@ def _validate_choices(items, st, n=4):
             desc = "等待状态结束"; act = {"kind": "hide"}
         elif kind == "terminal":
             desc = "相邻路段同步封锁"; act = {"kind": "terminal", "cmd": "block_all"}
+        elif kind == "listen":
+            desc = "停下来听"; act = {"kind": "listen"}
         else:
             desc = "停留三十秒"; act = {"kind": "wait", "seconds": 30}
         out.append({"label": label, "desc": desc, "act": act})
@@ -160,8 +162,8 @@ class OllamaNarrator:
         prompt = (f"状态：第{st.night}夜 {st.clock()} {st.scene}，CP {st.cp:.0f}%，位置 {st.location}。" + NL
                   + f"园区：{parks}。" + NL
                   + f"刚生成的记录：{narration[:160]}" + NL
-                  + f"给出 {n} 个互不相同的行动（kind 只能是 move/look/read/hide/wait/terminal，"
-                  + "move/look 的 target 必须是六个园区或值班室）。" + NL
+                  + f"给出 {n} 个互不相同的行动，至少一个不是 move；kind 只能是 move/look/read/hide/wait/terminal/listen；"
+                  + "read 的 target 从「规则/打卡点/签名栏/猩红协议/附条」里选；move/look 的 target 必须是六个园区或值班室。" + NL
                   + "同时给出这段叙事造成的世界变化 effects：可含 cp（数字）、anomaly（园区名）、"
                   + "lock（园区名）、scene（场景名），没有就留空。" + NL
                   + "输出 JSON 对象，字段：choices（数组，每项 label/kind/target）、manual（字符串，可为空）、effects（对象）。")
@@ -181,6 +183,35 @@ class OllamaNarrator:
         return {"choices": _validate_choices(data.get("choices"), st, n),
                 "manual": str(data.get("manual", "")).strip()[:80],
                 "effects": data.get("effects") if isinstance(data.get("effects"), dict) else {}}
+
+    def label_choices(self, st, narration: str, cands):
+        """只让模型改写标签，不改变动作本身。"""
+        NL = chr(10)
+        lines = [f"{i}. {c['label']}（{c['act']['kind']}）" for i, c in enumerate(cands)]
+        prompt = (f"状态：第{st.night}夜 {st.clock()} {st.scene}，位置 {st.location}。" + NL
+                  + f"刚生成的记录：{narration[:140]}" + NL
+                  + "候选行动：" + NL + NL.join(lines) + NL
+                  + f'把它们改写成更贴合当前氛围的短标签（≤10字，不改变动作），输出 JSON 数组，必须包含全部 {len(cands)} 个元素，每个形如 {{"i":序号,"label":"标签"}}，不要只给一个。')
+        body = {"model": self.model, "stream": False, "format": "json",
+                "messages": [{"role": "system", "content": "你只输出 JSON。"},
+                             {"role": "user", "content": prompt}],
+                "options": {"temperature": 0.6, "num_predict": 200}}
+        req = urllib.request.Request(self.host + "/api/chat",
+                                     data=json.dumps(body).encode("utf-8"),
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = json.loads((json.load(r).get("message") or {}).get("content", ""))
+            if isinstance(data, dict):
+                data = data.get("items") or [data]
+            labels = [""] * len(cands)
+            for item in data:
+                i = int(item.get("i", -1))
+                if 0 <= i < len(cands):
+                    labels[i] = str(item.get("label", "")).strip()[:10]
+            return labels if any(labels) else None
+        except Exception:
+            return None
 
     def choices(self, st, n: int = 4):
         """让模型提议行动，符号层负责校验；不合格返回 None 由调用方回退。"""
@@ -208,7 +239,7 @@ class OllamaNarrator:
 
         out = []
         seen = set()
-        kinds = {"move", "look", "read", "hide", "wait", "terminal"}
+        kinds = {"move", "look", "read", "hide", "wait", "terminal", "listen"}
         for it in items:
             if not isinstance(it, dict):
                 continue

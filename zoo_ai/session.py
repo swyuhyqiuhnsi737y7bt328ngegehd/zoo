@@ -134,6 +134,28 @@ class GameSession:
         ok.extend(events)
         return ok, bad
 
+    def candidates(self):
+        """符号层给出可行且多样的候选，语言层只负责挑与措辞。"""
+        st = self.st
+        out = []
+        parks = [p for p in rules.PARKS if p != st.location]
+        parks.sort(key=lambda p: (p != "值班室" and not st.parks[p].abnormal))
+        for p in parks[:2]:
+            out.append({"label": f"前往{p}", "desc": f"{st.parks[p].lock} / {st.parks[p].anomaly}",
+                        "act": {"kind": "move", "target": p}})
+        if st.location != "值班室":
+            out.append({"label": f"观察{st.location}", "desc": "看它现在在做什么",
+                        "act": {"kind": "look", "target": st.location}})
+        page = "猩红协议" if st.scene == "猩红状态" else "规则"
+        out.append({"label": f"翻到「{page}」", "desc": "核对条文", "act": {"kind": "read", "page": page}})
+        if st.abnormal_count() > 0:
+            out.append({"label": "封锁异常园区", "desc": "相邻路段同步封锁",
+                        "act": {"kind": "terminal", "cmd": "block_all"}})
+        elif st.location == "值班室":
+            out.append({"label": "反锁值班室", "desc": "等待状态结束", "act": {"kind": "hide"}})
+        out.append({"label": "停下来听", "desc": "分辨声音的方向", "act": {"kind": "listen"}})
+        return out[:5]
+
     # ---------- 动作 ----------
     def act(self, action: Dict) -> Dict:
         before = self.st.location
@@ -147,6 +169,8 @@ class GameSession:
             beat = "read"
         elif kind == "hide":
             beat = "hide"
+        elif kind == "listen":
+            beat = "radio"
         else:
             beat = "arrive"
         pack = None
@@ -157,7 +181,7 @@ class GameSession:
                 pack = None
         if pack:
             text, source = pack["text"], pack["source"]
-            model_choices = pack.get("choices")
+            model_choices = None
             manual = pack.get("manual", "")
             if manual:
                 self.notes.append(manual)
@@ -177,7 +201,7 @@ class GameSession:
         return {
             "text": text,
             "source": source,
-            "choices": (model_choices if model_choices and len(model_choices) >= 2 else self.choices()),
+            "choices": self.labeled_choices(text),
             "manual": manual,
             "notes": self.notes,
             "effects_ok": eff_ok,
@@ -186,6 +210,18 @@ class GameSession:
             "audit": turn.audit,
             "ending": turn.ending,
         }
+
+    def labeled_choices(self, narration: str):
+        cands = self.candidates()
+        if self._lang is not None and hasattr(self._lang, "label_choices"):
+            try:
+                labels = self._lang.label_choices(self.st, narration, cands)
+                if labels and all(labels):
+                    for c, lab in zip(cands, labels):
+                        c["label"] = lab
+            except Exception:
+                pass
+        return cands
 
     def manual(self) -> Dict[str, str]:
         return MANUAL
